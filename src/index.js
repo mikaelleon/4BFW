@@ -53,7 +53,7 @@ import { REPORT_MODAL_PREFIX, handleReportButton, handleReportModal } from './li
 import { startScheduler } from './lib/scheduler.js';
 import { startBackups } from './lib/backup.js';
 import { startUptime, uptimeStatus } from './lib/uptime.js';
-import { GUIDE_PREFIX, RULES_PAGE, dmGuide, guidePayload, notifyOnline } from './lib/guide.js';
+import { GUIDE_PREFIX, METHOD_ID, RULES_SECTION, dmGuide, guidePayload, notifyOnline } from './lib/guide.js';
 import {
   APPEAL_MODAL_PREFIX,
   APPEAL_PICK_PREFIX,
@@ -347,21 +347,22 @@ async function routeInteraction(interaction) {
   if (interaction.isButton() && interaction.customId.startsWith(`${RULES_PREFIX}:`)) {
     const guild = client.guilds.cache.get(interaction.customId.split(':')[1]);
     if (!guild) return interaction.reply({ content: 'I can no longer reach that server.', flags: EPHEMERAL });
-    return interaction.reply(await guidePayload(guild, RULES_PAGE));
+    return interaction.reply(await guidePayload(guild, RULES_SECTION));
   }
 
-  // Guide page buttons ("guide:<guildId>:<page>"), in DMs or ephemeral /guide replies.
-  if (interaction.isButton() && interaction.customId.startsWith(`${GUIDE_PREFIX}:`)) {
-    const [, guildId, page] = interaction.customId.split(':');
+  // Guide section buttons and How to Use dropdown ("guide:<guildId>:<section>"), in DMs or ephemeral /guide replies.
+  if (interaction.isMessageComponent() && interaction.customId.startsWith(`${GUIDE_PREFIX}:`)) {
+    const [, guildId, target] = interaction.customId.split(':');
     const guild = client.guilds.cache.get(guildId);
     if (!guild) return interaction.reply({ content: 'I can no longer reach that server.', flags: EPHEMERAL });
-    return interaction.update(await guidePayload(guild, Number(page)));
+    const picked = target === METHOD_ID;
+    return interaction.update(await guidePayload(guild, picked ? 'how' : target, picked ? interaction.values[0] : null));
   }
 
   // "View Guide" button on the sticky: guide shown only to the clicker.
   if (interaction.isButton() && interaction.customId === GUIDE_BUTTON_ID) {
     if (!interaction.guild) return interaction.reply({ content: 'Use this button inside a server.', flags: EPHEMERAL });
-    return interaction.reply({ ...await guidePayload(interaction.guild, 0), flags: EPHEMERAL });
+    return interaction.reply({ ...await guidePayload(interaction.guild), flags: EPHEMERAL });
   }
 
   if (interaction.isButton() && interaction.customId === OPEN_BUTTON_ID) {

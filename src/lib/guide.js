@@ -1,4 +1,4 @@
-import { ActionRowBuilder, ButtonBuilder, ButtonStyle, EmbedBuilder } from 'discord.js';
+import { ActionRowBuilder, ButtonBuilder, ButtonStyle, EmbedBuilder, StringSelectMenuBuilder } from 'discord.js';
 import * as db from '../db.js';
 import { COLOR, formatDateTime, prefix } from './format.js';
 import { CONCERNS_ANCHOR, legalUrl } from './legal.js';
@@ -8,8 +8,8 @@ const running = new Set();
 
 export const GUIDE_PREFIX = 'guide';
 
-/** A numbered item with its points as a nested list (two spaces indent). Shared by every list in the guide. */
-const block = (number, title, points) => [`${number}. ${title}`, ...points.map((p) => `  - ${p}`)].join('\n');
+/** A zero-width space: Discord refuses empty field names and values. */
+const BLANK = String.fromCharCode(0x200b);
 
 function overviewPage() {
   const url = legalUrl();
@@ -23,54 +23,58 @@ function overviewPage() {
         '[Discord Community Guidelines](https://discord.com/guidelines)',
       ]
     : [];
-  return [
+  const description = [
     '**STFW** · *noun* `/ˌɛs-ti-ɛf-ˈdʌbəl-ju/`',
     '> ***S**erver **T**houghts **F**reedom **W**all*; an anonymous outlet for unfiltered thoughts and confessions.',
     "*When you're told to STFU, let the wall do the talking instead.*",
     '',
     'Many people have something to say but hesitate to say it openly, and this wall lets them say it without their name attached. Whether it is a confession or a shoutout, you are welcome to share it here.',
-    ...(links.length ? ['### Links', ...links.map((link) => `- ${link}`)] : []),
   ].join('\n');
+  // Two inline fields make two columns. The second one has a blank name so only one "Links" heading shows.
+  const half = Math.ceil(links.length / 2);
+  const column = (name, items) => ({ name, value: items.map((link) => `- ${link}`).join('\n'), inline: true });
+  const fields = links.length ? [column('Links', links.slice(0, half)), column(BLANK, links.slice(half))] : [];
+  return { description, fields };
 }
 
-/** The ways to use the bot, as [title, points]. */
+/** The ways to use the bot, one per dropdown option. */
 function howToItems({ cfg }) {
   const where = cfg?.channel_id ? `<#${cfg.channel_id}>` : 'the submissions channel';
   const p = prefix();
   return [
-    ['Slash command', [
+    { key: 'slash', title: 'Slash command', summary: 'Post with /fw', points: [
       'Type `/fw` in any channel of the server, or in the bot’s DMs.',
       'Fill in the message field. Optional: `topic`, `image`, or `poll` (`yes/no`, or options split by `|`).',
       'Only you will see the reply.',
-    ]],
-    ['Button', [
+    ] },
+    { key: 'button', title: 'Button', summary: 'Post from the submissions channel', points: [
       `Press **Write a Submission** at the bottom of ${where}.`,
       'Type your post in the pop-up. Optional: pick a topic, upload an image, or write poll options (`yes/no`, or one per line).',
-    ]],
-    ['Direct message', [
+    ] },
+    { key: 'dm', title: 'Direct message', summary: 'Post by messaging the bot', points: [
       `DM the bot with \`${p} <your message>\`.`,
       'You can attach an image to include it in your post.',
       `Add a topic with \`${p} #memes <message>\`, a content warning with \`${p} cw: label | <message>\`, or a poll with \`${p} poll: Question? | A | B\` (leave out the options for yes/no).`,
       `\`${p} notify off\` stops reply DMs. \`${p} preview on\` shows your post and asks before it goes up.`,
       'If you share more than one server with the bot, it will ask which one to post to. Pick the right server before confirming.',
-    ]],
-    ['Replying', [
+    ] },
+    { key: 'reply', title: 'Replying', summary: 'Answer a post anonymously', points: [
       'Press Reply under any post, or type its number, like `#012`, and it turns into a link.',
       'The author gets a DM saying someone replied to their post.',
       'With reply threads, you keep one alias (like Anon 2) inside a thread, so your replies there can be told apart from others’.',
       'Replying to your own post, you can choose to show as **OP**. It is off unless you pick it.',
       'If posting is paused, you may be asked whether to **Post later**. Nothing is saved unless you agree.',
-    ]],
-    ['Reacting and voting', [
+    ] },
+    { key: 'react', title: 'Reacting and voting', summary: 'Likes, polls and featured posts', points: [
       'Tap 👍 👎 under a post. One reaction each, tap again to take it back.',
       'On a poll, tap ✅ ❌ or a number to vote. Votes are anonymous.',
       'A poll closes at its end time, or when its author presses Close poll. Results are posted under it.',
       'Posts that collect enough likes may be featured in a special channel.',
-    ]],
-    ['Reporting', [
+    ] },
+    { key: 'report', title: 'Reporting', summary: 'Flag a post that breaks the rules', points: [
       'Press Report under a post that breaks the rules. Reports are anonymous.',
       'Enough reports hide the post until a moderator reviews it.',
-    ]],
+    ] },
   ];
 }
 
@@ -78,10 +82,10 @@ function howToItems({ cfg }) {
 const RULES = [
   [`Freedom of expression`, [
     `Every member is free to share confessions, opinions, and experiences through this bot.`,
-    `Speak honestly, but remember that *freedom of speech comes with responsibility.*`,
+    `Speak honestly, but remember that freedom of speech comes with responsibility.`,
   ]],
   [`Welcome content`, [
-    `Confessions, crushes, shoutouts, thoughts, questions, and appreciation posts are all *encouraged.*`,
+    `Confessions, crushes, shoutouts, thoughts, questions, and appreciation posts are all encouraged.`,
     `Honest feedback about community life is also welcome.`,
   ]],
   [`Respect for others`, [
@@ -90,70 +94,97 @@ const RULES = [
   ]],
   [`Safe content`, [
     `Explicit, illegal, or dangerous content is __not allowed.__`,
-    `Anything that puts a person's *safety or privacy* at risk is also prohibited.`,
+    `Anything that puts a person's safety or privacy at risk is also prohibited.`,
   ]],
   [`No spam`, [
     `Spam, advertisements, and repeated duplicate posts are __not allowed.__`,
-    `Submit your confession *once.*`,
+    `Submit your confession once.`,
   ]],
   [`Criticizing people in responsible roles`, [
     `You may voice opinions, experiences, and concerns about how people in positions of responsibility carry out their roles.`,
-    `Constructive criticism and strongly worded negative feedback are allowed even when the person is identified, as long as the post stays on *matters relevant to that role.*`,
+    `Constructive criticism and strongly worded negative feedback are allowed even when the person is identified, as long as the post stays on matters relevant to that role.`,
   ]],
   [`Serious allegations`, [
-    `Serious claims must be presented *responsibly and truthfully.*`,
+    `Serious claims must be presented responsibly and truthfully.`,
     `Posts that raise concerns about potentially defamatory statements may be reviewed.`,
   ]],
   [`Moderation`, [
-    `Posts are moderated *after* they are posted, based on their content and context.`,
-    `Posts that violate these guidelines may be __deleted__, and their authors may be __warned or banned__ from posting without prior notice.`,
+    `Posts are moderated after they are posted, based on their content and context.`,
+    `Posts that violate these guidelines may be deleted, and their authors may be __warned or banned__ from posting without prior notice.`,
   ]],
   [`Responsibility and liability`, [
-    `Each user is *solely responsible* for what they submit, and opinions in posts belong to their authors, not the page, its admins, or EON Development.`,
+    `Each user is solely responsible for what they submit, and opinions in posts belong to their authors, not the page, its admins, or EON Development.`,
     `EON Development will not be liable for any conflict, dispute, or damage that arises from submitted content.`,
   ]],
   [`Acceptance of rules`, [
     `Submitting a confession means you have read and agreed to these guidelines.`,
-    `The admins may update these rules at any time, so please *review them regularly.*`,
+    `The admins may update these rules at any time, so please review them regularly.`,
   ]],
 ];
 
-/** One guide page holding `size` numbered items, starting at item `from`. */
-const listPage = (items, from, size) => (context) =>
-  (typeof items === 'function' ? items(context) : items)
-    .slice(from, from + size)
-    .map(([title, points], i) => block(from + i + 1, title, points))
-    .join('\n');
-
-// Overview, How to Use (two pages of three), Rules (two pages of five).
-const BUILDERS = [overviewPage, listPage(howToItems, 0, 3), listPage(howToItems, 3, 3), listPage(RULES, 0, 5), listPage(RULES, 5, 5)];
-export const RULES_PAGE = 3; // first page of the rules, where the "Read the rules" button in warning DMs lands
-
-/** Previous and next arrows; each is off at its end of the guide. */
-function navRows(guildId, page) {
-  const arrow = (label, target) =>
-    new ButtonBuilder()
-      .setCustomId(`${GUIDE_PREFIX}:${guildId}:${target}`)
-      .setLabel(label)
-      .setStyle(ButtonStyle.Secondary)
-      .setDisabled(target < 0 || target >= BUILDERS.length);
-  return [new ActionRowBuilder().addComponents(arrow('←', page - 1), arrow('→', page + 1))];
+/** How to Use: a prompt until a way is picked from the dropdown, then that way's own embed. */
+function howToPage(items, method) {
+  const item = items.find((i) => i.key === method);
+  if (!item) return { title: 'How to Use', description: 'Pick a way to use the bot from the menu below.' };
+  return { title: item.title, description: item.points.map((p) => `- ${p}`).join('\n') };
 }
 
-/** One page of the guide (overview, how to use, rules) plus its arrows. */
-export async function guidePayload(guild, page = 0) {
-  const index = Number.isInteger(page) && page >= 0 && page < BUILDERS.length ? page : 0;
-  const cfg = await db.getGuild(guild.id);
+/** Each rule is an inline field. A full-width blank field after every pair keeps them in two columns. */
+function rulesPage() {
+  const fields = RULES.flatMap(([title, points], i) => [
+    { name: `\`  ${i + 1}  \` ︲ ${title}`, value: `— ${points.join(' ')}`, inline: true },
+    ...(i % 2 && i < RULES.length - 1 ? [{ name: BLANK, value: BLANK }] : []),
+  ]);
+  return { title: 'Rules', fields };
+}
+
+const SECTIONS = [
+  { key: 'overview', label: 'Overview' },
+  { key: 'how', label: 'How to Use' },
+  { key: 'rules', label: 'Rules' },
+];
+export const RULES_SECTION = 'rules'; // where the "Read the rules" button in warning DMs lands
+export const METHOD_ID = 'method'; // the How to Use dropdown: "guide:<guildId>:method"
+
+// Guides sent before the named buttons carry page numbers.
+const OLD_PAGES = ['overview', 'how', 'how', 'rules', 'rules'];
+
+/** The section buttons; the one being read is highlighted and off. */
+function navRow(guildId, section) {
+  return new ActionRowBuilder().addComponents(
+    SECTIONS.map(({ key, label }) =>
+      new ButtonBuilder()
+        .setCustomId(`${GUIDE_PREFIX}:${guildId}:${key}`)
+        .setLabel(label)
+        .setStyle(key === section ? ButtonStyle.Primary : ButtonStyle.Secondary)
+        .setDisabled(key === section),
+    ),
+  );
+}
+
+function methodRow(guildId, items, method) {
+  return new ActionRowBuilder().addComponents(
+    new StringSelectMenuBuilder()
+      .setCustomId(`${GUIDE_PREFIX}:${guildId}:${METHOD_ID}`)
+      .setPlaceholder('Choose a way to use the bot')
+      .addOptions(items.map((i) => ({ label: i.title, description: i.summary, value: i.key, default: i.key === method }))),
+  );
+}
+
+/** One section of the guide (overview, how to use, rules) plus its controls. `method` is the How to Use choice. */
+export async function guidePayload(guild, section = 'overview', method = null) {
+  const wanted = OLD_PAGES[section] ?? section;
+  const key = SECTIONS.some((s) => s.key === wanted) ? wanted : 'overview';
+  const items = howToItems({ cfg: await db.getGuild(guild.id) });
+  const page = key === 'how' ? howToPage(items, method) : key === 'rules' ? rulesPage() : overviewPage();
   // No author line or server icon: the guide does not show which server it came from.
-  const embed = new EmbedBuilder()
-    .setColor(COLOR)
-    .setDescription(BUILDERS[index]({ guild, cfg }))
-    .setFooter({ text: `Page ${index + 1} of ${BUILDERS.length} • brought to you by STFW • ${formatDateTime()}` });
-  return { embeds: [embed], components: navRows(guild.id, index) };
+  const embed = new EmbedBuilder({ ...page, color: COLOR }).setFooter({ text: `brought to you by STFW • ${formatDateTime()}` });
+  const menus = key === 'how' ? [methodRow(guild.id, items, method)] : [];
+  return { embeds: [embed], components: [...menus, navRow(guild.id, key)] };
 }
 
 export async function dmGuide(user, guild) {
-  await user.send(await guidePayload(guild, 0));
+  await user.send(await guidePayload(guild));
 }
 
 const ONLINE_COOLDOWN_MS = 30 * 60_000;
