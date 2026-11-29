@@ -53,6 +53,7 @@ import { REPORT_MODAL_PREFIX, handleReportButton, handleReportModal } from './li
 import { startScheduler } from './lib/scheduler.js';
 import { startBackups } from './lib/backup.js';
 import { startUptime, uptimeStatus } from './lib/uptime.js';
+import { handleDevDm } from './lib/dev-dm.js';
 import { GUIDE_PREFIX, METHOD_ID, RULES_SECTION, dmGuide, guidePayload, notifyOnline } from './lib/guide.js';
 import {
   APPEAL_MODAL_PREFIX,
@@ -115,6 +116,7 @@ client.once(Events.ClientReady, async (c) => {
 
 /** Handle one DM. `catchUp` = it was sent while the bot was offline: no usage reply for non-submissions, and the user is told it was late. */
 async function handleDm(message, catchUp = false) {
+  if (await handleDevDm(message, catchUp)) return;
   const p = prefix();
   const usage =
     `To post anonymously, send:\n\`${p} <your message>\`\nAttach an image to include it in your post.\n\n` +
