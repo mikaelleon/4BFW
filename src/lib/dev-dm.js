@@ -2,6 +2,8 @@
 // gets the normal bot behaviour. Messages are always signed with the developer's name, never anonymous.
 // State is in memory: a restart locks the session, forgets reply forwarding and resets the send limits.
 import { createHash, timingSafeEqual } from 'node:crypto';
+import { EmbedBuilder } from 'discord.js';
+import { COLOR } from './format.js';
 
 const SESSION_MS = 10 * 60_000;
 const LOCK_MS = 10 * 60_000;
@@ -100,12 +102,12 @@ async function send(message, args) {
   try {
     const user = await message.client.users.fetch(userId);
     sent.set(userId, now); // claimed before the await below, so two commands cannot both get through
-    await user.send({
-      content:
-        `**Message from ${message.author.username}** (<@${message.author.id}>), developer of this bot:\n\n${text}\n\n` +
-        '-# Your replies here are passed to the developer for 7 days. Reply `stop` to end this.',
-      allowedMentions: { parse: [] },
-    });
+    const embed = new EmbedBuilder()
+      .setColor(COLOR)
+      .setAuthor({ name: `${message.author.username} (developer of this bot)`, iconURL: message.author.displayAvatarURL() })
+      .setDescription(text)
+      .setFooter({ text: 'Your replies here are passed to the developer for 7 days. Reply "stop" to end this.' });
+    await user.send({ embeds: [embed], allowedMentions: { parse: [] } });
     return `Sent to ${user.username}.`;
   } catch (err) {
     sent.delete(userId);
