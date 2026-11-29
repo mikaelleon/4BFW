@@ -53,7 +53,7 @@ import { REPORT_MODAL_PREFIX, handleReportButton, handleReportModal } from './li
 import { startScheduler } from './lib/scheduler.js';
 import { startBackups } from './lib/backup.js';
 import { startUptime, uptimeStatus } from './lib/uptime.js';
-import { handleDevDm } from './lib/dev-dm.js';
+import { DEV_DM_PREFIX, handleDevDm, handleDevDmInteraction } from './lib/dev-dm.js';
 import { GUIDE_PREFIX, METHOD_ID, RULES_SECTION, dmGuide, guidePayload, notifyOnline } from './lib/guide.js';
 import {
   APPEAL_MODAL_PREFIX,
@@ -312,6 +312,11 @@ async function routeInteraction(interaction) {
   if (interaction.isChatInputCommand() || interaction.isMessageContextMenuCommand()) {
     await commands.get(interaction.commandName)?.execute(interaction);
     return;
+  }
+
+  // "Reply" button under a developer message, and its pop-up.
+  if ((interaction.isButton() || interaction.isModalSubmit()) && interaction.customId.startsWith(`${DEV_DM_PREFIX}:`)) {
+    return handleDevDmInteraction(interaction);
   }
 
   // /setup panel dropdowns and buttons.
