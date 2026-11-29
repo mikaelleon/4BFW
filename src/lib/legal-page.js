@@ -45,7 +45,7 @@ const STYLE = String.raw`
   [hidden] { display: none !important; }
   .wrap { max-width: 64rem; margin: 0 auto; padding-inline: 1rem; }
   :focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
-  .sr, .js h2 { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .sr, .js .doc > h2 { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   button, input { font: inherit; color: inherit; }
   button, input, .toggle, .toc a, .toc summary, .action, footer a { line-height: 1.4; }
   button { cursor: pointer; background: none; border: 0; padding: 0; white-space: nowrap; }
@@ -62,7 +62,7 @@ const STYLE = String.raw`
   header p { margin: .75rem 0 0; max-width: 40rem; }
   .say { color: var(--muted); }
   .sense { font-size: 1.15rem; line-height: 1.5; }
-  .sense b { font-weight: 400; color: var(--accent); }
+  .sense b { font-weight: 600; }
   header .say + .sense { margin-top: 0; }
   header .updated { margin-top: 14px; color: var(--muted); font-size: .875rem; }
 
@@ -151,6 +151,9 @@ const STYLE = String.raw`
   article p a, article li a { padding-block: .65rem; }
   .cta { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 24px; }
   .js:not([data-page="home"]) .cta { display: none; }
+  header .note { margin-top: 12px; color: var(--muted); font-size: .875rem; }
+  header .note a { color: var(--accent); text-underline-offset: 3px; }
+  .js:not([data-page="home"]) .note { display: none; }
   .action { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 48px; padding-inline: 24px;
     border-radius: var(--r2); background: var(--card); box-shadow: var(--lift); color: var(--accent); font-weight: 600;
     text-decoration: none; }
@@ -163,19 +166,60 @@ const STYLE = String.raw`
 
   .js[data-page="home"] nav.toc { display: none; }
   .js[data-page="home"] main { grid-template-columns: minmax(0, 1fr); }
-  .sample { display: none; }
-  .js:not([data-page="home"]) .sample { display: none; }
-  .js[data-page="home"] .sample { display: block; }
-  .sample.post { margin: 16px 0 0; padding: 1rem 1.25rem; background: var(--card); box-shadow: var(--lift); }
-  .by { display: flex; align-items: center; gap: .5rem; margin-top: .75rem !important; font-size: .875rem; }
-  .by span { padding: .1rem .5rem; border-radius: var(--r3); background: var(--ink); color: var(--bg); user-select: none; }
+  /* The home page is one column of titled blocks under a hero. */
+  .tagline { font-size: clamp(1.75rem, 5vw, 2.5rem); font-weight: 600; line-height: 1.15; letter-spacing: -.01em; text-wrap: balance; }
+  header .tagline { margin-top: 24px; max-width: 34rem; }
+  header .about { color: var(--muted); font-size: 1.15rem; }
+  .js[data-page="home"] header { text-align: center; }
+  .js[data-page="home"] header h1, .js[data-page="home"] header p { margin-inline: auto; }
+  .js[data-page="home"] header .cta, .final .cta { justify-content: center; }
+  #home .title { margin: 48px 0 16px; font-size: 1.5rem; font-weight: 600; line-height: 1.2; }
+  #home .block:first-of-type .title { margin-top: 16px; }
+  #home article { margin: 0; }
+  .how, .features, .rules { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .ways { display: grid; align-content: start; gap: 16px; }
+  .tile { padding: 20px; }
+  .tile h3, .final h3 { padding: 0; }
+  .tile p { margin: .5rem 0 0; }
+  .tile ul { margin: .5rem 0 0; padding-left: 1.25rem; }
+  .more { margin: 12px 0 0; color: var(--muted); }
+  .more a, .all-faq { color: var(--accent); text-underline-offset: 3px; }
+  .all-faq { display: inline-flex; align-items: center; min-height: 44px; margin-top: 4px; }
+
+  /* A picture of a post as it appears in the submissions channel. Its buttons are drawings, not controls. */
+  .channel { display: flex; flex-direction: column; margin: 0; padding: 20px; }
+  .channel .room { display: flex; align-items: center; gap: .5rem; font-weight: 600; }
+  .chat { display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 12px; margin: auto 0; padding-block: 20px; }
+  .avatar { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--fill); color: #fff;
+    font-size: .75rem; font-weight: 600; user-select: none; }
+  .chat .name { margin: 0 0 4px; font-weight: 600; }
+  .chat .name span { margin-left: .25rem; padding: .1rem .35rem; border-radius: 4px; background: var(--fill); color: #fff; font-size: .75rem; }
+  .embed { padding: 12px 16px; border-left: 4px solid var(--topic); border-radius: var(--r3); background: var(--inner); }
+  .embed p { margin: .25rem 0 0; }
+  .embed p:first-child { margin: 0; font-size: .875rem; font-weight: 600; }
+  .embed .heading { font-weight: 600; }
+  .embed small { display: block; margin-top: 12px; color: var(--muted); font-size: .75rem; }
+  .pretend { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; user-select: none; }
+  .pretend span { padding: .35rem .75rem; border-radius: var(--r3); box-shadow: inset 0 0 0 1px var(--track); font-size: .875rem; }
+  .channel figcaption { color: var(--muted); font-size: .875rem; }
+
+  .questions { padding: 8px 20px; }
+  .questions summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 56px; font-weight: 600;
+    cursor: pointer; list-style: none; }
+  .questions summary::-webkit-details-marker { display: none; }
+  .questions details[open] summary .icon { rotate: 180deg; }
+  .questions p { margin: 0 0 12px; max-width: 45rem; }
+  .questions a { color: var(--accent); text-underline-offset: 3px; }
+
+  .final { margin-top: 48px; padding: 32px 20px; text-align: center; }
+  .final .tagline { max-width: 34rem; margin: 0 auto; }
+  .final .note { margin: 12px 0 0; color: var(--muted); font-size: .875rem; }
+  .final .note a { color: var(--accent); text-underline-offset: 3px; }
+  /* A taller target for links inside text, without moving the lines. */
+  .note a, .more a, .questions a { padding-block: .65rem; }
   @media (min-width: 56rem) {
-    .js[data-page="home"] header { display: grid; grid-template-columns: minmax(0, 1fr) 22rem; align-items: center; gap: 48px; }
-    .sample.post { margin: 0; }
-    #home { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 16px; }
-    #home article { align-content: start; }
-    #home article p { grid-column: 1 / -1; }
-    #home article:nth-of-type(4), #home .elsewhere { grid-column: 1 / -1; }
+    .how, .features, .rules { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .final { padding: 48px; }
   }
 
   .who { margin-bottom: 16px; }
@@ -204,14 +248,16 @@ const STYLE = String.raw`
   .elsewhere button { min-height: 44px; padding-inline: 22px; border-radius: var(--r2); background: var(--card); box-shadow: var(--lift);
     color: var(--accent); }
   /* Past the home page the definition steps aside, so the document starts higher. */
-  .js:not([data-page="home"]) header .say, .js:not([data-page="home"]) header .sense { display: none; }
+  .js:not([data-page="home"]) header :is(.say, .sense, .tagline, .about) { display: none; }
   .js:not([data-page="home"]) header { padding-top: 1.5rem; padding-bottom: .5rem; }
   .js:not([data-page="home"]) h1 { width: 8rem; margin-bottom: 0; }
 
   /* Live status on the home page: two cards in neutral colors, so the invite button stays the one standout. */
-  .live { display: none; gap: 16px; margin-bottom: 16px; }
-  .js .live { display: grid; grid-column: 1 / -1; }
-  @media (min-width: 56rem) { .js .live { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: stretch; } }
+  .no-js-hide { display: none; }
+  .js .no-js-hide { display: block; }
+  .live { display: none; gap: 16px; }
+  .js .live { display: grid; margin: 0; }
+  @media (min-width: 56rem) { .js .live { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; } }
   .live .card { padding: 20px; min-width: 0; }
   .live h3 { padding: 0; }
   .live p { margin: .5rem 0 0; }
@@ -242,41 +288,27 @@ const STYLE = String.raw`
   .timeline li a span { display: block; }
   .timeline li a:hover span { text-decoration: underline; text-underline-offset: 3px; }
   .timeline summary { position: relative; padding-left: 28px; }
-  .live summary { display: flex; align-items: center; min-height: 44px; cursor: pointer; color: var(--accent); }
+  .live summary { display: flex; align-items: center; min-height: 44px; cursor: pointer; color: var(--ink); }
   .live .all { display: inline-flex; align-items: center; gap: .5rem; min-height: 44px; color: var(--accent); text-underline-offset: 3px; }
 
-  /* Icons beside headings and in controls. */
-  .icon.lead { width: 20px; height: 20px; color: var(--accent); }
-  .live h3 { display: flex; align-items: center; align-self: stretch; gap: .5rem; }
+  /* Home card icons and controls. */
+  .live h3 { align-self: stretch; }
   .updates { display: flex; flex-direction: column; }
   .updates .all { margin-top: auto; align-self: flex-start; }
   span.num .icon { width: 20px; height: 20px; }
-  span.num { pointer-events: none; }
+  span.num { pointer-events: none; color: var(--muted); }
   span.num::before, span.num::after { content: none; }
   /* Home cards line their action up along the bottom. */
   #home article { grid-template-rows: auto 1fr auto; }
   .do { grid-column: 1 / -1; justify-self: start; display: inline-flex; align-items: center; justify-content: center; gap: .5rem;
     min-width: 10rem; min-height: 44px; margin: 0 0 4px 4px; padding-inline: 16px; border-radius: var(--r2); background: var(--inner);
-    color: var(--accent); font-size: .875rem; line-height: 1.4; }
+    color: var(--ink); font-size: .875rem; line-height: 1.4; }
   .swap { display: grid; }
   .swap .icon { grid-area: 1 / 1; }
   .swap .done { opacity: 0; scale: .3; }
   .do[data-done] .swap .done { opacity: 1; scale: 1; }
   .do[data-done] .swap .idle { opacity: 0; scale: .3; }
-  .column { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
-  .try { display: flex; flex: 1; flex-direction: column; }
-  .try > label[for] { margin-top: .75rem; font-size: .875rem; color: var(--muted); }
-  .try textarea { width: 100%; min-height: 5.5rem; margin-top: .25rem; padding: .75rem; border: 0; border-radius: var(--r2);
-    background: var(--bg); box-shadow: 0 0 0 1px var(--ring); color: var(--ink); font: inherit; resize: vertical; }
-  .try textarea::placeholder { color: var(--muted); }
-  .try .toggle { justify-content: flex-start; align-self: flex-start; padding: 0; font-size: .875rem; }
-  .try .post { flex: 1; margin: 0; }
-  .try .post .words { min-height: 3rem; margin-top: .25rem; white-space: pre-wrap; overflow-wrap: anywhere; }
-  .try .post .words[data-empty] { color: var(--muted); }
-  .try .post.veiled .words { filter: blur(6px); user-select: none; }
-  .reveal { min-height: 44px; color: var(--accent); font-size: .875rem; }
-  .try small { margin-top: .75rem; }
-  .again { display: inline-flex; align-items: center; gap: .5rem; min-height: 44px; margin-top: .5rem; color: var(--accent); }
+  .again { display: inline-flex; align-items: center; gap: .5rem; min-height: 44px; margin-top: .5rem; color: var(--ink); }
   .days { cursor: crosshair; touch-action: pan-y; border-radius: var(--r3); }
   .days span.on { box-shadow: 0 0 0 2px var(--ink); }
   .readout { min-height: 1.5rem; font-size: .875rem; font-variant-numeric: tabular-nums; }
@@ -285,11 +317,13 @@ const STYLE = String.raw`
   .live details[open] summary .icon { rotate: 180deg; }
 
   footer { padding-bottom: 3rem; }
-  footer p { margin: 0; padding: .25rem .75rem .75rem; color: var(--muted); font-size: .875rem; }
-  footer ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: 8px; margin: 0; padding: 0; list-style: none; }
+  footer { margin-top: 32px; }
+  footer p { margin: 0; color: var(--muted); font-size: .875rem; }
+  footer .elsewhere-policies { margin-top: 16px; }
+  footer ul { display: flex; flex-wrap: wrap; column-gap: 24px; margin: 0; padding: 0; list-style: none; }
   footer li + li { margin: 0; }
-  footer a { display: flex; align-items: center; justify-content: space-between; min-height: 44px; padding-inline: 22px; border-radius: var(--r2);
-    background: var(--inner); color: var(--accent); text-decoration: none; }
+  footer a { display: inline-flex; align-items: center; gap: .35rem; min-height: 44px; border-radius: var(--r3); color: var(--accent);
+    font-size: .875rem; text-underline-offset: 3px; }
 
   /* Motion and feedback. Transitions start after the first paint, and are off for keyboard use: tabs and keys answer on the
      next frame. Colors never fade across a theme swap. */
@@ -304,19 +338,19 @@ const STYLE = String.raw`
   .ready:not(.keys) .expander { transition: grid-template-rows var(--t-close) var(--ease-in-out); }
   .ready:not(.keys) .toc.shown .expander { transition-duration: var(--t-open); }
   .ready:not(.keys) .toc summary .icon { transition: rotate var(--t-move) var(--ease-in-out); }
-  .ready:not(.keys) :is(.do, .again, .reveal) { transition: scale var(--t-press) var(--ease-out), background-color var(--t-press) ease; }
+  .ready:not(.keys) :is(.do, .again) { transition: scale var(--t-press) var(--ease-out), background-color var(--t-press) ease; }
   .ready:not(.keys) .swap .icon { transition: opacity var(--t-press) var(--ease-out), scale var(--t-press) var(--ease-out); }
   .ready:not(.keys) .live summary .icon { transition: rotate var(--t-move) var(--ease-in-out); }
-  .ready:not(.keys) .try .post .words { transition: filter var(--t-move) ease; }
   :is(.do, .again):active { scale: .96; }
-  @media (hover: hover) and (pointer: fine) { :is(.do, .again, .reveal):hover { box-shadow: inset 0 0 0 1px var(--accent); } }
+  @media (hover: hover) and (pointer: fine) { :is(.do, .again):hover { box-shadow: inset 0 0 0 1px var(--muted); } }
   .ready:not(.keys) .num::after { transition: opacity var(--t-note-out) var(--ease-in), scale var(--t-note-out) var(--ease-in); }
   .ready:not(.keys) .num[data-show]::after { transition: opacity var(--t-note-in) var(--ease-out), scale var(--t-note-in) var(--ease-out); }
   @media (hover: hover) and (pointer: fine) {
     .tabs button[aria-selected="false"]:hover, .who label:not(:has(input:checked)):hover { color: var(--ink); }
     .toc a:hover { background: var(--inner); color: var(--ink); }
     .toc a[aria-current="true"]:hover { color: var(--accent); }
-    .num:hover, footer a:hover, .toc summary:hover, .elsewhere button:hover { box-shadow: inset 0 0 0 1px var(--accent); }
+    .num:hover, .toc summary:hover, .elsewhere button:hover { box-shadow: inset 0 0 0 1px var(--accent); }
+    footer a:hover { text-decoration-thickness: 2px; }
     #theme:hover, .toggle:hover { background: var(--inner); color: var(--ink); }
     .action:first-child:hover { filter: brightness(1.12); }
     .action:not(:first-child):hover { box-shadow: inset 0 0 0 1px var(--accent); }
@@ -360,7 +394,6 @@ const STYLE = String.raw`
     .toc summary, .toc a { padding-inline: .75rem; }
     .toc a { padding-block: .75rem; }
     .hint, .empty { padding-inline: 1.25rem; }
-    footer a { padding-inline: .75rem; }
   }
   /* A phone on its side: a pinned toolbar would take a third of the screen. */
   @media (max-height: 30rem) and (max-width: 60rem) {
@@ -380,7 +413,7 @@ const SCRIPT = String.raw`
   var search = $('#search'), examples = $('#examples'), theme = $('#theme');
   var current = docs[0].id, picked = null;
   var contents = $('.toc details'), wide = matchMedia('(min-width: 56rem)');
-  var live = $('#live'), asked = 0, pickedDay = 29;
+  var live = $('#live'), asked = 0, pickedDay = 29, reading = false;
 
   function save(key, value) { try { localStorage.setItem(key, value); } catch (e) {} }
   function saved(key) { try { return localStorage.getItem(key); } catch (e) { return null; } }
@@ -555,11 +588,11 @@ const SCRIPT = String.raw`
     root.classList.toggle('searching', !!term);
     root.classList.toggle('nothing', !found);
     var empty = $('.empty', doc);
-    empty.hidden = found > 0;
+    empty.hidden = found > 0 || !term;
     if (!found) empty.textContent = 'No section here matches “' + search.value.trim() + '”. Try a shorter word, or clear the search.';
     var elsewhere = $('.elsewhere', doc);
     elsewhere.textContent = '';
-    if (!found) offer(elsewhere, term);
+    if (!found && term) offer(elsewhere, term);
   }
 
   // Marks the section being read in the contents list.
@@ -620,15 +653,19 @@ const SCRIPT = String.raw`
       a.href = u.url;
       a.target = '_blank';
       a.rel = 'noopener noreferrer';
-      when.textContent = day(new Date(u.date));
+      var date = day(new Date(u.date));
       title.textContent = u.title;
-      a.append(when, title);
+      if (i && date === day(new Date(updates[i - 1].date))) a.setAttribute('aria-description', date);
+      else {
+        when.textContent = date;
+        a.appendChild(when);
+      }
+      a.appendChild(title);
       item.appendChild(a);
       lists[i < 3 ? 0 : 1].appendChild(item);
     });
     var more = $('details', live), rest = updates.length - 3;
     more.hidden = rest <= 0;
-    if (!more.dataset.set) { more.open = wide.matches; more.dataset.set = '1'; } // once: the reader's choice wins after that
     $('summary span', more).textContent = 'Show ' + rest + (rest === 1 ? ' more update' : ' more updates');
   }
   function refresh() {
@@ -657,41 +694,14 @@ const SCRIPT = String.raw`
       navigator.clipboard.writeText(b.dataset.copy).then(function () { done('Copied', true); }, function () { done('Copy failed', false); });
     });
   });
-  var draft = $('#draft');
-  $$('.do[data-try]').forEach(function (b) {
-    b.addEventListener('click', function () {
-      draft.scrollIntoView({ block: 'center', behavior: still.matches || root.classList.contains('keys') ? 'auto' : 'smooth' });
-      draft.focus({ preventScroll: true });
-    });
-  });
-
-  // The preview: what is typed shows as a post. It stays in this tab.
-  if (draft) {
-    var warn = $('#warn'), shown = false, words = $('.try .words'), reveal = $('.reveal'), blank = words.textContent;
-    var preview = function () {
-      var typed = draft.value.trim(), veiled = warn.checked && !shown && !!typed;
-      words.textContent = typed ? draft.value : blank;
-      words.toggleAttribute('data-empty', !typed);
-      words.setAttribute('aria-hidden', veiled);
-      words.parentElement.classList.toggle('veiled', veiled);
-      $('.try .warning').hidden = !warn.checked;
-      reveal.hidden = !warn.checked || !typed;
-      reveal.textContent = shown ? 'Hide text' : 'Show hidden text';
-    };
-    draft.addEventListener('input', preview);
-    warn.addEventListener('change', function () { shown = false; preview(); });
-    reveal.addEventListener('click', function () { shown = !shown; preview(); });
-    preview();
-  }
-
   // Uptime chart: point at a day, or use the arrow keys, to read it.
   function readDay(i) {
     var cells = $$('.days span', live);
     if (!cells.length) return;
     pickedDay = Math.max(0, Math.min(cells.length - 1, i));
-    cells.forEach(function (c, j) { c.classList.toggle('on', j === pickedDay); });
+    cells.forEach(function (c, j) { c.classList.toggle('on', reading && j === pickedDay); });
     var text = cells[pickedDay].dataset.text;
-    put('day', text);
+    put('day', reading ? text : '');
     var chart = $('.days', live);
     chart.setAttribute('aria-valuenow', pickedDay + 1);
     chart.setAttribute('aria-valuetext', text);
@@ -700,14 +710,21 @@ const SCRIPT = String.raw`
     var chart = $('.days', live);
     var point = function (e) {
       var box = chart.getBoundingClientRect();
+      reading = true;
       readDay(Math.floor((e.clientX - box.left) / box.width * 30));
     };
     chart.addEventListener('pointerdown', point);
     chart.addEventListener('pointermove', point);
+    var rest = function () { reading = false; readDay(pickedDay); };
+    // A lifted finger also "leaves", so a tapped day stays until the chart loses focus.
+    chart.addEventListener('pointerleave', function (e) { if (e.pointerType === 'mouse') rest(); });
+    chart.addEventListener('blur', rest);
+    chart.addEventListener('focus', function () { if (root.classList.contains('keys')) { reading = true; readDay(pickedDay); } });
     chart.addEventListener('keydown', function (e) {
       var to = { ArrowLeft: pickedDay - 1, ArrowRight: pickedDay + 1, Home: 0, End: 29 }[e.key];
       if (to === undefined) return;
       e.preventDefault();
+      reading = true;
       readDay(to);
     });
     $('.again', live).addEventListener('click', function () {
@@ -866,10 +883,8 @@ const LUCIDE = {
   terminal: '<polyline points="4 17 10 11 4 5"/><line x1="12" x2="20" y1="19" y2="19"/>',
   pointer: '<path d="M14 4.1 12 6M5.1 8l-2.9-.8M6 12l-1.9 2M7.2 2.2 8 5.1"/><path d="M9.037 9.69a.498.498 0 0 1 .653-.653l11 4.5a.5.5 0 0 1-.074.949l-4.349 1.041a1 1 0 0 0-.74.739l-1.04 4.35a.5.5 0 0 1-.95.074z"/>',
   message: '<path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/>',
+  hash: '<path d="M4 9h16M4 15h16M10 3 8 21M16 3l-2 18"/>',
   book: '<path d="M12 7v14"/><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/>',
-  activity: '<path d="M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2"/>',
-  commit: '<circle cx="12" cy="12" r="3"/><line x1="3" x2="9" y1="12" y2="12"/><line x1="15" x2="21" y1="12" y2="12"/>',
-  pen: '<path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/>',
   copy: '<rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>',
   check: '<path d="M20 6 9 17l-5-5"/>',
   refresh: '<path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/>',
@@ -884,13 +899,17 @@ const external = (label, url, name) => `<a${classed(name)} href="${escapeHtml(ur
 // An address starting with "/" is another document of this page; anything else opens in a new tab.
 const link = (label, url, name) =>
   url.startsWith('/')
-    ? `<a${classed(name)} href="${escapeHtml(url)}" data-page="${escapeHtml(url.slice(1))}">${label}</a>`
+    ? `<a${classed(name)} href="${escapeHtml(url)}" data-page="${escapeHtml(url.split('#')[1] ?? url.slice(1))}">${label}</a>`
     : external(label, url, name);
 
+const marked = (s) => escapeHtml(s).replace(/`([^`]+)`/g, '<code>$1</code>').replace(/\*\*([^*]+)\*\*/g, '<b class="ui">$1</b>').replace(/__([^_]+)__/g, '<strong>$1</strong>');
+
+// Marked-up text with the given [phrase, url] links.
+const rich = (s, links = []) => links.reduce((out, [phrase, url]) => out.replace(escapeHtml(phrase), () => link(escapeHtml(phrase), url)), marked(s));
+
 const article = (docId, section, n) => {
-  const { title, body, points, after, example, links = [], icon: mark, copy, tryIt } = section;
-  const marked = (s) => escapeHtml(s).replace(/`([^`]+)`/g, '<code>$1</code>').replace(/\*\*([^*]+)\*\*/g, '<b class="ui">$1</b>').replace(/__([^_]+)__/g, '<strong>$1</strong>');
-  const text = (s) => links.reduce((out, [phrase, url]) => out.replace(escapeHtml(phrase), () => link(escapeHtml(phrase), url)), marked(s));
+  const { title, body, points, after, example, links = [], icon: mark, copy } = section;
+  const text = (s) => rich(s, links);
   return [
     `<article id="${docId}-${n}">`,
     mark ? `<span class="num">${lucide(mark)}</span>` : `<a class="num" href="#${docId}-${n}" title="Copy link to this section">${n}</a>`,
@@ -900,7 +919,6 @@ const article = (docId, section, n) => {
     ...(after ?? []).map((p) => `<p>${text(p)}</p>`),
     example ? `<aside><span class="sr">Example: </span>${escapeHtml(example)}</aside>` : '',
     copy ? `<button type="button" class="do" data-copy="${escapeHtml(copy)}"><span class="swap">${lucide('copy', 'idle')}${lucide('check', 'done')}</span><span class="text">Copy ${escapeHtml(copy.trim())}</span></button>` : '',
-    tryIt ? `<button type="button" class="do" data-try>${lucide('pen')}${escapeHtml(tryIt)}</button>` : '',
     '</article>',
   ].join('\n');
 };
@@ -918,33 +936,17 @@ const whoSeesWhat = ({ heading, post, viewers }) => `<div class="who card">
 <ul class="answers" aria-live="polite">${viewers.map((v) => `<li><b>${escapeHtml(v.name)}: </b>${escapeHtml(v.answer)}</li>`).join('')}</ul>
 </div>`;
 
-const samplePost = ({ title, text }) => `<figure class="post sample">
-<p><b>${escapeHtml(title)}</b> <small>Sample post</small></p>
-<p>${escapeHtml(text)}</p>
-<p class="by">Sent by <span>Hidden</span></p>
-</figure>`;
-
 const liveStatus = ({ url, history }) => `<div class="live" id="live" data-url="${escapeHtml(url)}">
-<div class="column">
-<section class="card">
-<h3>${lucide('activity', 'lead')}Bot status</h3>
+<section class="card status">
+<h3>Bot status</h3>
 <p class="state" role="status"><span data-live="state">Checking…</span></p>
 <small data-live="since"></small>
 <p data-live="uptime"></p>
 <div class="history" hidden><div class="days" role="slider" tabindex="0" aria-label="Uptime by day" aria-valuemin="1" aria-valuemax="30"></div><div class="ends" aria-hidden="true"><span>30 days ago</span><span>Today</span></div><p class="readout" data-live="day"></p></div>
 <button type="button" class="again" hidden>${lucide('refresh')}Check again</button>
 </section>
-<section class="card try">
-<h3>${lucide('pen', 'lead')}Try a post</h3>
-<label for="draft">Your message</label>
-<textarea id="draft" rows="3" maxlength="500" placeholder="Type something to see how it looks…"></textarea>
-<label class="toggle">Content warning <input type="checkbox" role="switch" id="warn"></label>
-<div class="post"><p><b>Anonymous #013</b> <small class="warning" hidden>Content warning</small></p><p class="words">Your words will appear here.</p><button type="button" class="reveal" hidden></button><p class="by">Sent by <span>Hidden</span></p></div>
-<small>This preview stays in your browser. Nothing is sent or saved.</small>
-</section>
-</div>
 <section class="card updates">
-<h3>${lucide('commit', 'lead')}Latest updates</h3>
+<h3>Latest updates</h3>
 <p data-live="updates">Loading…</p>
 <div class="timeline">
 <ol></ol>
@@ -953,6 +955,58 @@ const liveStatus = ({ url, history }) => `<div class="live" id="live" data-url="
 <a class="all" href="${escapeHtml(history)}" target="_blank" rel="noopener noreferrer">All updates on GitHub${EXTERNAL}</a>
 </section>
 </div>`;
+
+const buttons = (actions) =>
+  `<div class="cta">${actions.map(([label, url]) => link((url.startsWith('/') ? lucide('book') : '') + escapeHtml(label) + (url.startsWith('/') ? '' : EXTERNAL), url, 'action')).join('')}</div>`;
+
+const postPicture = ({ channel, topic, color, title, text, footer, caption }) => `<figure class="card channel">
+<div class="room">${lucide('hash')}${escapeHtml(channel)}</div>
+<div class="chat">
+<span class="avatar" aria-hidden="true">fw</span>
+<div>
+<p class="name">STFW<span>APP</span></p>
+<div class="embed" style="--topic: #${color}">
+<p>${escapeHtml(topic)}</p>
+<p class="heading">${escapeHtml(title)}</p>
+<p>${escapeHtml(text)}</p>
+<small>${escapeHtml(footer)}</small>
+</div>
+<div class="pretend" aria-hidden="true"><span>Reply</span><span>Report</span><span>👍 4</span><span>👎</span></div>
+</div>
+</div>
+<figcaption>${escapeHtml(caption)}</figcaption>
+</figure>`;
+
+const block = (title, body, extra = '') => `<section class="block${extra}">
+<h2 class="title">${escapeHtml(title)}</h2>
+${body}
+</section>`;
+
+// The home page, in reading order: ways to post, extras, rules, common questions, live status and a last invitation.
+const landing = (docId, sections, { post, features, rules, questions, tagline, actions, note, live }) =>
+  [
+    block('How it works', `<div class="how">
+<div class="ways">${sections.map((s, i) => article(docId, s, i + 1)).join('\n')}</div>
+${postPicture(post)}
+</div>`),
+    block('What else you can do', `<div class="features">${features
+      .map(([title, text]) => `<div class="card tile"><h3>${escapeHtml(title)}</h3><p>${marked(text)}</p></div>`)
+      .join('')}</div>`),
+    block('Rules at a glance', `<div class="rules">${rules.lists
+      .map(([title, items]) => `<div class="card tile"><h3>${escapeHtml(title)}</h3><ul>${items.map((i) => `<li>${marked(i)}</li>`).join('')}</ul></div>`)
+      .join('')}</div>
+<p class="more">${rich(rules.more, rules.links)}</p>`),
+    block('Common questions', `<div class="card questions">${questions.items
+      .map((q) => `<details><summary>${escapeHtml(q.title)}${CHEVRON}</summary>${[q.body].flat().map((t) => `<p>${rich(t, q.links)}</p>`).join('')}</details>`)
+      .join('')}</div>
+${link(escapeHtml(questions.all[0]), questions.all[1], 'all-faq')}`),
+    live ? block('Status and updates', liveStatus(live), ' no-js-hide') : '',
+    `<section class="card final">
+<p class="tagline">${escapeHtml(tagline)}</p>
+${buttons(actions)}
+<p class="note">${rich(note.text, note.links)}</p>
+</section>`,
+  ].join('\n');
 
 // "Terms of Use" -> "Terms<span> of Use</span>", so narrow screens can show the first word only. A document with a
 // `short` name (the end of its full name) shows that instead: "<span>General </span>FAQs".
@@ -963,14 +1017,15 @@ const tabName = ({ name, short }) => {
 };
 
 /**
- * Home sections may add `icon` (replaces the number), `copy` (a command to copy) and `tryIt` (a button to the preview).
  * The whole page. `docs` is [{ id, name, short?, who?, dated?, sections: [{ title, body? (text, or a list of paragraphs), points?, after? (paragraphs under the points), example?, links? }] }];
- * ids hold no "-". The first document is the home page; `dated` shows the "Last updated" line on that document, and
- * `who.after` is the section number the "Who sees what" card follows. `actions` are the home page's buttons, as [label, url], and
- * `sample` is the { title, text } of the post shown there. `live` is { url, history }: where the home page reads its status
- * and updates, and the page listing every update.
+ * ids hold no "-". The first document is the home page, whose sections are the ways to post and may add `icon` (replaces
+ * the number) and `copy` (a command to copy). `dated` shows the "Last updated" line on that document, and `who.after` is
+ * the section number the "Who sees what" card follows. `home` holds the rest of the home page: { tagline, about, actions
+ * (buttons as [label, url]), note: { text, links }, post, features: [[title, text]], rules: { lists: [[title, items]],
+ * more, links }, questions: { items, all: [label, url] }, live: { url, history } }. `footer` and `related` are
+ * [label, url] links: this site's own, then outside ones.
  */
-export function renderLegalPage({ updated, docs, actions = [], sample, related = [], live }) {
+export function renderLegalPage({ updated, docs, home, footer = [], related = [] }) {
   const names = new Intl.ListFormat('en').format(docs.map((d) => d.name));
   return `<!doctype html>
 <html lang="en">
@@ -1002,10 +1057,11 @@ export function renderLegalPage({ updated, docs, actions = [], sample, related =
   </a></h1>
   <p class="say"><i>noun</i> /ˌɛs-ti-ɛf-ˈdʌbəl-ju/</p>
   <p class="sense"><b>S</b>erver <b>T</b>houghts <b>F</b>reedom <b>W</b>all; an anonymous outlet for unfiltered thoughts and confessions.</p>
-  <div class="cta">${actions.map(([label, url]) => link((url.startsWith('/') ? lucide('book') : '') + escapeHtml(label) + (url.startsWith('/') ? '' : EXTERNAL), url, 'action')).join('')}</div>
+  <p class="tagline">${escapeHtml(home.tagline)}</p>
+  <p class="about">${escapeHtml(home.about)}</p>
+  ${buttons(home.actions)}
   <p class="updated">Last updated ${updated}</p>
   </div>
-  ${sample ? samplePost(sample) : ''}
 </header>
 <main class="wrap">
   <nav class="toc card" aria-label="Contents"><details><summary>Contents ${CHEVRON}</summary><div class="expander"><div>
@@ -1019,8 +1075,7 @@ export function renderLegalPage({ updated, docs, actions = [], sample, related =
         (d, at) => `<section class="doc" id="${d.id}" data-name="${d.name}"${d.dated ? ' data-dated' : ''}>
 <h2>${d.name}</h2>
 ${at ? '<p class="hint">Select a section number to copy its link.</p>' : ''}
-${d.sections.map((s, i) => article(d.id, s, i + 1) + (d.who && d.who.after === i + 1 ? whoSeesWhat(d.who) : '')).join('\n')}
-${live && !at ? liveStatus(live) : ''}
+${at ? d.sections.map((s, i) => article(d.id, s, i + 1) + (d.who && d.who.after === i + 1 ? whoSeesWhat(d.who) : '')).join('\n') : landing(d.id, d.sections, home)}
 <p class="empty" role="status" hidden>No section here matches your search</p>
 <div class="elsewhere"></div>
 </section>`,
@@ -1029,8 +1084,10 @@ ${live && !at ? liveStatus(live) : ''}
   </div>
 </main>
 <p class="sr" id="said" role="status"></p>
-<footer class="wrap"><div class="card">
-  <p>Discord’s own policies</p>
+<footer class="wrap"><div>
+  <ul>${footer.map(([label, url]) => `<li>${link(escapeHtml(label) + (url.startsWith('/') ? '' : ARROW), url)}</li>`).join('')}</ul>
+  <p>Last updated ${updated}</p>
+  <p class="elsewhere-policies">Discord’s own policies</p>
   <ul>${related.map(([label, url]) => `<li>${external(escapeHtml(label) + ARROW, url)}</li>`).join('')}</ul>
 </div></footer>
 <script>${SCRIPT}</script>
