@@ -374,13 +374,22 @@ const HOME = [
 const TAGLINE = 'When you’re told to STFU, let STFW do the talking instead.';
 const SHOUTOUT = getTag('shoutouts') ?? TAGS[0];
 
+const hex = (color) => `#${color.toString(16).padStart(6, '0')}`;
+
+// [title, text, the small moving example under it]. The words in the examples are made up.
 const FEATURES = [
-  ['Topics', `File a post under one of ${TAGS.length} topics. A server can give a topic its own channel.`],
-  ['Content warnings', 'Add a short label, and your text stays behind a spoiler until a reader chooses to open it.'],
-  ['Polls', 'Turn a post into a poll, anything from a simple yes or no to a five-point scale. Votes are anonymous.'],
-  ['Images', 'Attach one picture to a post as a PNG, JPG, GIF, or WEBP file.'],
-  ['Reply threads', 'On servers that use threads, you keep one alias such as **Anon 2** within each thread.'],
-  ['Reply notifications', `The bot messages you when someone replies to your post. Send it \`${prefix()} notify off\` to stop.`],
+  ['Topics', `File a post under one of ${TAGS.length} topics. A server can give a topic its own channel.`,
+    { kind: 'chips', items: ['confessions', 'rants', 'shoutouts', 'questions', 'memes'].map(getTag).filter(Boolean).map((tag) => ({ label: tag.label, color: hex(tag.color) })) }],
+  ['Content warnings', 'Add a short label, and your text stays behind a spoiler until a reader chooses to open it.',
+    { kind: 'spoiler', label: 'spoilers', text: 'The ending of that series made me cry.' }],
+  ['Polls', 'Turn a post into a poll, anything from a simple yes or no to a five-point scale. Votes are anonymous.',
+    { kind: 'poll', question: 'Game night this Friday?', options: [['Yes', 72], ['No', 28]] }],
+  ['Images', 'Attach one picture to a post as a PNG, JPG, GIF, or WEBP file.',
+    { kind: 'file', name: 'sunset-from-the-roof.jpg' }],
+  ['Reply threads', 'On servers that use threads, you keep one alias such as **Anon 2** within each thread.',
+    { kind: 'thread', replies: [['Anon 1', 'Count me in.'], ['Anon 2', 'Same here.'], ['Anon 1', 'Friday it is.']] }],
+  ['Reply notifications', `The bot messages you when someone replies to your post. Send it \`${prefix()} notify off\` to stop.`,
+    { kind: 'notice', title: 'Someone replied to your Anonymous #012', text: 'Open the message to view the reply.' }],
 ];
 
 const RULE_LISTS = [
@@ -427,7 +436,7 @@ const PAGE_HTML = renderLegalPage({
     post: {
       channel: 'submissions',
       posts: [
-        { ...WHO.post, topic: SHOUTOUT.label, color: `#${SHOUTOUT.color.toString(16).padStart(6, '0')}` },
+        { ...WHO.post, topic: SHOUTOUT.label, color: hex(SHOUTOUT.color) },
         {
           title: 'Anonymous #013',
           quote: 'Replying to Anonymous #012',
@@ -437,6 +446,12 @@ const PAGE_HTML = renderLegalPage({
         },
       ],
       sticky: ['Write a Submission', 'View Guide'],
+      // In the order of the cards beside the picture.
+      ways: [
+        { key: 'slash', name: 'Slash command', where: 'Message box, any channel', text: `/fw message: ${WHO.post.text}` },
+        { key: 'button', name: 'Button', where: 'Write a Submission pop-up, “Your submission”', text: WHO.post.text },
+        { key: 'dm', name: 'Direct message', where: 'Direct message to STFW', text: `${prefix()} ${WHO.post.text}` },
+      ],
       caption: 'Sample posts. A number appears where the sender’s name would be.',
     },
     features: FEATURES,

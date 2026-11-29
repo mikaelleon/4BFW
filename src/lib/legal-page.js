@@ -182,7 +182,7 @@ const STYLE = String.raw`
   .how, .features, .rules { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
   .ways { display: grid; align-content: start; gap: 16px; }
   .tile { padding: 20px; }
-  .tile h3, .final h3 { padding: 0; }
+  .tile h3, .final h3 { align-self: stretch; padding: 0; }
   .tile p { margin: .5rem 0 0; }
   .tile ul { margin: .75rem 0 0; padding: 0; list-style: none; }
   .tile li { display: flex; gap: 12px; }
@@ -231,6 +231,85 @@ const STYLE = String.raw`
   .final .tagline { max-width: 40rem; margin: 0 auto; }
   .final .note { margin: 12px 0 0; color: var(--muted); font-size: .875rem; }
   .final .note a { color: var(--accent); text-underline-offset: 3px; }
+  /* The heading line holds the name that is left out and the number that takes its place, in one spot. */
+  .embed .heading { display: grid; justify-items: start; }
+  .heading > * { grid-area: 1 / 1; }
+  .heading .was { color: var(--muted); opacity: 0; }
+
+  /* What the sender types, for the way picked under the picture. All three share one spot, so picking never moves the page. */
+  .composer { display: grid; margin-top: 16px; padding: 12px 16px; border-radius: var(--r2); box-shadow: inset 0 0 0 1px var(--track); }
+  .composer > div { grid-area: 1 / 1; min-width: 0; visibility: hidden; }
+  .composer small { display: block; color: var(--muted); font-size: .75rem; }
+  .composer p { margin: 4px 0 0; font-size: .875rem; }
+  .composer p span { display: block; width: fit-content; max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  .channel[data-way="slash"] [data-for="slash"], .channel[data-way="button"] [data-for="button"],
+  .channel[data-way="dm"] [data-for="dm"] { visibility: visible; }
+  .plays { display: none; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+  .js .plays { display: flex; }
+  .plays button { display: inline-flex; align-items: center; gap: .5rem; min-height: 44px; padding-inline: 16px; border-radius: var(--r2);
+    box-shadow: inset 0 0 0 1px var(--track); font-size: .875rem; }
+  .plays button[aria-pressed="true"] { background: var(--inner); box-shadow: inset 0 0 0 2px var(--ink); }
+  .plays .replay { margin-left: auto; box-shadow: none; }
+  #home article.showing { box-shadow: 0 0 0 2px var(--accent); }
+
+  .tile { display: flex; flex-direction: column; }
+  .example { margin-top: auto; padding-top: 16px; font-size: .875rem; }
+  .example p { margin: 0; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chips span { display: flex; align-items: center; gap: .5rem; padding: .35rem .75rem; border-radius: var(--r3); background: var(--inner); }
+  .chips i { width: 10px; height: 10px; border-radius: 50%; background: var(--topic); }
+  .warned { margin-bottom: 8px !important; font-weight: 600; }
+  .spoiler { display: block; width: 100%; min-height: 44px; padding: .5rem .75rem; border-radius: var(--r3); background: var(--inner);
+    text-align: left; white-space: normal; }
+  .spoiler span { display: block; }
+  .js .spoiler[aria-pressed="false"] span { filter: blur(6px); user-select: none; }
+  .poll p { margin-bottom: 8px; font-weight: 600; }
+  .poll div { position: relative; display: flex; justify-content: space-between; margin-top: 4px; padding: .35rem .75rem; isolation: isolate;
+    border-radius: var(--r3); background: var(--inner); font-variant-numeric: tabular-nums; overflow: hidden; }
+  .poll div::before { content: ""; position: absolute; z-index: -1; inset: 0; background: color-mix(in srgb, var(--accent) 22%, var(--inner));
+    transform: scaleX(var(--share)); transform-origin: left; }
+  .poll b { font-weight: 600; }
+  .attached div, .notice div { display: flex; align-items: center; gap: .75rem; padding: .75rem; border-radius: var(--r3); background: var(--inner); }
+  .notice div { display: block; border-left: 4px solid var(--accent); }
+  .notice b, .notice span { display: block; }
+  .notice b { font-weight: 600; }
+  .notice span { color: var(--muted); }
+  .thread p { width: fit-content; margin-top: 4px; padding: .35rem .75rem; border-radius: var(--r3); background: var(--inner); }
+  .thread b { margin-right: .25rem; font-weight: 600; }
+
+  /* Motion. Each example plays once when it first scrolls into view; the channel replays from its buttons. Everything
+     rests in its finished state, so without script, or with reduced motion, nothing is missing.
+     Channel storyboard:
+        0ms  the sender's line types itself out (the sticky button dips first for the button way)
+      950ms  the first post rises into the channel, its heading still reading "Your name"
+     1400ms  the name gives way to the number
+     1900ms  the reply rises
+     2300ms  its number takes the name's place, done by 2600ms */
+  @media screen and (prefers-reduced-motion: no-preference) {
+    .channel { --type: 900ms; --rise: 350ms; --turn: 300ms; --post: 950ms; --number: 1400ms; --reply: 1900ms; --reply-number: 2300ms; }
+    [data-motion="waiting"] :is(.chat, .composer p span, .example [style], .days i) { opacity: 0; }
+    [data-motion="playing"] .composer p span { animation: typing var(--type) steps(36) both; }
+    [data-motion="playing"][data-way="button"] .sticky span:first-child { animation: dip 200ms var(--ease-out); }
+    [data-motion="playing"] .chat { animation: rise var(--rise) var(--ease-out) var(--post) both; }
+    [data-motion="playing"] .chat ~ .chat { animation-delay: var(--reply); }
+    [data-motion="playing"] .was { animation: leave var(--turn) var(--ease-in) var(--number) both; }
+    [data-motion="playing"] .now { animation: arrive var(--turn) var(--ease-out) var(--number) both; }
+    [data-motion="playing"] .chat ~ .chat :is(.was, .now) { animation-delay: var(--reply-number); }
+    /* Feature examples: pieces arrive 80ms apart. */
+    [data-motion="playing"] .example [style] { animation: rise 350ms var(--ease-out) calc(var(--i) * 80ms) both; }
+    [data-motion="playing"] .notice [style] { animation-name: drop; animation-delay: 250ms; }
+    [data-motion="playing"] .poll [style]::before { animation: fill 500ms var(--ease-in-out) calc(200ms + var(--i) * 80ms) both; }
+    [data-motion="playing"] .days i { transform-origin: bottom; animation: grow 400ms var(--ease-out) calc(var(--day, 0) * 15ms) both; }
+  }
+  @keyframes typing { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+  @keyframes dip { 50% { scale: .96; } }
+  @keyframes rise { from { opacity: 0; translate: 0 12px; } }
+  @keyframes drop { from { opacity: 0; translate: 0 -12px; } }
+  @keyframes leave { from { opacity: 1; scale: 1; filter: blur(0); } to { opacity: 0; scale: .8; filter: blur(3px); } }
+  @keyframes arrive { from { opacity: 0; scale: .8; filter: blur(3px); } }
+  @keyframes fill { from { transform: scaleX(0); } }
+  @keyframes grow { from { transform: scaleY(0); } }
+
   /* A taller target for links inside text, without moving the lines. */
   .note a, .more a, .questions a { padding-block: .65rem; }
   @media (min-width: 56rem) {
@@ -366,6 +445,11 @@ const STYLE = String.raw`
   .ready:not(.keys) .toc.shown .expander { transition-duration: var(--t-open); }
   .ready:not(.keys) .toc summary .icon { transition: rotate var(--t-move) var(--ease-in-out); }
   .ready:not(.keys) :is(.do, .again) { transition: scale var(--t-press) var(--ease-out), background-color var(--t-press) ease; }
+  .ready:not(.keys) :is(.plays button, .spoiler) { transition: scale var(--t-press) var(--ease-out), background-color var(--t-press) ease; }
+  .ready:not(.keys) .spoiler span { transition: filter var(--t-move) ease; }
+  .plays button:active { scale: .96; }
+  .spoiler:active { background: color-mix(in srgb, var(--accent) 22%, var(--inner)); }
+  @media (hover: hover) and (pointer: fine) { :is(.plays button[aria-pressed="false"], .spoiler):hover { box-shadow: inset 0 0 0 1px var(--muted); } }
   .ready:not(.keys) .swap .icon { transition: opacity var(--t-press) var(--ease-out), scale var(--t-press) var(--ease-out); }
   .ready:not(.keys) .live summary .icon { transition: rotate var(--t-move) var(--ease-in-out); }
   :is(.do, .again):active { scale: .96; }
@@ -655,6 +739,7 @@ const SCRIPT = String.raw`
     chart.textContent = '';
     (bot ? bot.days : []).forEach(function (d) {
       var p = d.date.split('-'), cell = document.createElement('span');
+      cell.style.setProperty('--day', chart.children.length);
       cell.dataset.text = day(new Date(p[0], p[1] - 1, p[2])) + ': ' + (d.percent === null ? 'no data' : percent(d.percent) + ' uptime');
       if (d.percent === null) cell.setAttribute('data-empty', '');
       else {
@@ -708,6 +793,56 @@ const SCRIPT = String.raw`
   document.addEventListener('visibilitychange', refresh);
 
   // Cards on the home page: copy a command, or jump to the preview.
+  // Examples play once as they scroll into view. One already on screen when the page opens stays as it is.
+  // PLAY covers the longest storyboard: the attribute is dropped afterwards, so returning to the tab replays nothing.
+  var PLAY = 2700, watch = null;
+  function settle(el) {
+    clearTimeout(el.timer);
+    el.timer = setTimeout(function () { delete el.dataset.motion; }, PLAY);
+  }
+  function play(el) {
+    if (watch) watch.unobserve(el);
+    delete el.dataset.motion;
+    void el.offsetWidth; // restarts a run that is already going
+    el.dataset.motion = 'playing';
+    settle(el);
+  }
+  if ('IntersectionObserver' in window) {
+    watch = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        var el = e.target;
+        if (!el.dataset.motion) {
+          if (e.isIntersecting) watch.unobserve(el);
+          else el.dataset.motion = 'waiting';
+        } else if (e.intersectionRatio >= .4) play(el);
+      });
+    }, { threshold: [0, .4] });
+    $$('[data-demo]').forEach(function (el) { watch.observe(el); });
+  }
+
+  // The channel picture: pick a way to post and watch it go up. The matching card is ringed.
+  var channel = $('.channel'), plays = $$('[data-play]');
+  function showWay(key) {
+    channel.dataset.way = key;
+    plays.forEach(function (b, i) {
+      var on = b.dataset.play === key;
+      b.setAttribute('aria-pressed', on);
+      $$('#' + docs[0].id + ' article')[i].classList.toggle('showing', on);
+    });
+    play(channel);
+  }
+  if (channel) {
+    plays.forEach(function (b) { b.addEventListener('click', function () { showWay(b.dataset.play); }); });
+    $('.replay').addEventListener('click', function () { play(channel); });
+  }
+  $$('.spoiler').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var open = b.getAttribute('aria-pressed') !== 'true';
+      b.setAttribute('aria-pressed', open);
+      b.setAttribute('aria-label', open ? 'Hide the sample text: ' + b.textContent : 'Show the hidden sample text');
+    });
+  });
+
   $$('.do[data-copy]').forEach(function (b) {
     var label = $('span.text', b), idle = label.textContent, timer;
     b.addEventListener('click', function () {
@@ -911,6 +1046,7 @@ const LUCIDE = {
   terminal: '<polyline points="4 17 10 11 4 5"/><line x1="12" x2="20" y1="19" y2="19"/>',
   pointer: '<path d="M14 4.1 12 6M5.1 8l-2.9-.8M6 12l-1.9 2M7.2 2.2 8 5.1"/><path d="M9.037 9.69a.498.498 0 0 1 .653-.653l11 4.5a.5.5 0 0 1-.074.949l-4.349 1.041a1 1 0 0 0-.74.739l-1.04 4.35a.5.5 0 0 1-.95.074z"/>',
   message: '<path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/>',
+  image: '<rect width="18" height="18" x="3" y="3" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.09-3.09a2 2 0 0 0-2.82 0L6 21"/>',
   hash: '<path d="M4 9h16M4 15h16M10 3 8 21M16 3l-2 18"/>',
   book: '<path d="M12 7v14"/><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/>',
   copy: '<rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>',
@@ -966,7 +1102,7 @@ const whoSeesWhat = ({ heading, post, viewers }) => `<div class="who card">
 </div>`;
 
 const liveStatus = ({ url, history }) => `<div class="live" id="live" data-url="${escapeHtml(url)}" data-loading>
-<section class="card status">
+<section class="card status" data-demo>
 <h3>Bot status</h3>
 <p class="state" role="status"><span data-live="state">Checking…</span></p>
 <small data-live="since"></small>
@@ -997,7 +1133,7 @@ const channelPost = ({ topic, color, title, quote, text, footer }) => `<div clas
 <p class="name">STFW<span>APP</span></p>
 <div class="embed" style="--topic: ${color}">
 ${topic ? `<p class="subject">${escapeHtml(topic)}</p>` : ''}
-<p class="heading"><mark>${escapeHtml(title)}</mark></p>
+<p class="heading"><span class="was" aria-hidden="true">Your name</span><mark class="now">${escapeHtml(title)}</mark></p>
 ${quote ? `<p class="quote">${escapeHtml(quote)}</p>` : ''}
 <p>${escapeHtml(text)}</p>
 ${footer ? `<small>${escapeHtml(footer)}</small>` : ''}
@@ -1006,12 +1142,34 @@ ${footer ? `<small>${escapeHtml(footer)}</small>` : ''}
 </div>
 </div>`;
 
-const postPicture = ({ channel, posts, sticky, caption }) => `<figure class="card channel">
+const postPicture = ({ channel, posts, sticky, ways, caption }) => `<figure class="card channel" data-demo="channel" data-way="${ways[0].key}">
 <div class="room">${lucide('hash')}${escapeHtml(channel)}</div>
 ${posts.map(channelPost).join('\n')}
 <div class="pretend sticky" aria-hidden="true">${sticky.map((label) => `<span>${escapeHtml(label)}</span>`).join('')}</div>
+<div class="composer" aria-live="polite">${ways
+  .map((w) => `<div data-for="${w.key}"><small>${escapeHtml(w.where)}</small><p><span>${escapeHtml(w.text)}</span></p></div>`)
+  .join('')}</div>
+<div class="plays" role="group" aria-label="Show how a post is sent">${ways
+  .map((w, i) => `<button type="button" data-play="${w.key}" aria-pressed="${i === 0}">${escapeHtml(w.name)}</button>`)
+  .join('')}<button type="button" class="replay">${lucide('refresh')}Replay</button></div>
 <figcaption>${escapeHtml(caption)}</figcaption>
 </figure>`;
+
+// Small moving examples for the extras. Only the content warning is a control; the rest are pictures.
+const EXAMPLES = {
+  chips: ({ items }) => `<div class="example chips" aria-hidden="true">${items
+    .map((t, i) => `<span style="--i: ${i}; --topic: ${t.color}"><i></i>${escapeHtml(t.label)}</span>`)
+    .join('')}</div>`,
+  spoiler: ({ label, text }) => `<div class="example"><p class="warned">⚠️ Content warning: ${escapeHtml(label)}</p><button type="button" class="spoiler" aria-pressed="false" aria-label="Show the hidden sample text"><span>${escapeHtml(text)}</span></button></div>`,
+  poll: ({ question, options }) => `<div class="example poll" aria-hidden="true"><p>${escapeHtml(question)}</p>${options
+    .map(([name, share], i) => `<div style="--i: ${i}; --share: ${share / 100}"><span>${escapeHtml(name)}</span><b>${share}%</b></div>`)
+    .join('')}</div>`,
+  file: ({ name }) => `<div class="example attached" aria-hidden="true"><div style="--i: 0">${lucide('image')}${escapeHtml(name)}</div></div>`,
+  thread: ({ replies }) => `<div class="example thread" aria-hidden="true">${replies
+    .map(([who, text], i) => `<p style="--i: ${i}"><b>${escapeHtml(who)}</b> ${escapeHtml(text)}</p>`)
+    .join('')}</div>`,
+  notice: ({ title, text }) => `<div class="example notice" aria-hidden="true"><div style="--i: 0"><b>${escapeHtml(title)}</b><span>${escapeHtml(text)}</span></div></div>`,
+};
 
 const block = (title, body, extra = '') => `<section class="block${extra}">
 <h2 class="title">${escapeHtml(title)}</h2>
@@ -1026,7 +1184,7 @@ const landing = (docId, sections, { post, features, rules, questions, tagline: w
 ${postPicture(post)}
 </div>`),
     block('What else you can do', `<div class="features">${features
-      .map(([title, text]) => `<div class="card tile"><h3>${escapeHtml(title)}</h3><p>${marked(text)}</p></div>`)
+      .map(([title, text, example]) => `<div class="card tile" data-demo><h3>${escapeHtml(title)}</h3><p>${marked(text)}</p>${EXAMPLES[example.kind](example)}</div>`)
       .join('')}</div>`),
     block('Rules at a glance', `<div class="rules">${rules.lists
       .map(([title, items], i) => `<div class="card tile"><h3>${escapeHtml(title)}</h3><ul>${items.map((item) => `<li>${lucide(i ? 'cross' : 'check', 'mark')}<span>${marked(item)}</span></li>`).join('')}</ul></div>`)
