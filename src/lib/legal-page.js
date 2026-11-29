@@ -24,6 +24,8 @@ const STYLE = String.raw`
     --r1: 20px; --r2: 12px; --r3: 8px;
     /* Motion: press and hover, switch knob and chevron, list open and close, note in and out, icon swap. */
     --t-press: 150ms; --t-move: 200ms; --t-open: 250ms; --t-close: 190ms; --t-note-in: 125ms; --t-note-out: 90ms; --t-swap: 300ms;
+    /* A new screen arriving. */
+    --t-screen: 300ms;
     --ease-out: cubic-bezier(.32, .72, 0, 1); --ease-in: cubic-bezier(.55, 0, 1, .45); --ease-in-out: cubic-bezier(.77, 0, .175, 1);
     --ease-swap: cubic-bezier(.25, .1, 0, 1);
   }
@@ -41,7 +43,7 @@ const STYLE = String.raw`
   }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   body { margin: 0; background: var(--bg); color: var(--ink); font: 1rem/1.5 system-ui, -apple-system, "Segoe UI", sans-serif;
-    -webkit-font-smoothing: antialiased; }
+    -webkit-font-smoothing: antialiased; overflow-x: clip; }
   [hidden] { display: none !important; }
   .wrap { max-width: 64rem; margin: 0 auto; padding-inline: 1rem; }
   :focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
@@ -439,6 +441,7 @@ const STYLE = String.raw`
   .ready.swapping :is(.tabs button, .num, #theme, .who label, footer a, .toc a, .toc summary, .action, .elsewhere button, .toggle) {
     transition: none; }
   .ready:not(.keys) .toggle input::after { transition: transform var(--t-move) var(--ease-in-out); }
+  .ready:not(.keys) .tabs::before { transition: transform var(--t-screen) var(--ease-in-out); }
   .ready:not(.keys) #theme svg { transition: opacity var(--t-swap) var(--ease-swap), scale var(--t-swap) var(--ease-swap),
     filter var(--t-swap) var(--ease-swap); }
   .ready:not(.keys) .expander { transition: grid-template-rows var(--t-close) var(--ease-in-out); }
@@ -620,9 +623,26 @@ const SCRIPT = String.raw`
   }
 
   function go(key) {
+    var from = current;
     history.replaceState({ y: scrollY }, '');
     history.pushState(null, '', address(key));
     route();
+    if (current !== from) enter(from);
+  }
+
+  // A new screen slides in from the side its tab is on, while the toolbar holds still and its pill glides over. The live
+  // page itself moves, so a click or tap during the slide still lands. Keys, Back, Forward and reduced motion are instant.
+  var screens = [$('header'), $('main'), $('footer')], moving = [];
+  function enter(from) {
+    moving.forEach(function (m) { m.cancel(); });
+    moving = [];
+    if (!screens[0].animate || still.matches || root.classList.contains('keys')) return;
+    var order = docs.map(function (d) { return d.id; }), side = order.indexOf(current) > order.indexOf(from) ? 1 : -1;
+    var style = getComputedStyle(root);
+    var timing = { duration: parseFloat(style.getPropertyValue('--t-screen')), easing: style.getPropertyValue('--ease-out').trim() };
+    moving = screens.map(function (el) {
+      return el.animate([{ opacity: 0, translate: side * 24 + 'px 0' }, { opacity: 1, translate: '0 0' }], timing);
+    });
   }
 
   function revisit() {
