@@ -167,13 +167,16 @@ const STYLE = String.raw`
   .js[data-page="home"] nav.toc { display: none; }
   .js[data-page="home"] main { grid-template-columns: minmax(0, 1fr); }
   /* The home page is one column of titled blocks under a hero. */
-  .tagline { font-size: clamp(1.75rem, 5vw, 2.5rem); font-weight: 600; line-height: 1.15; letter-spacing: -.01em; text-wrap: balance; }
-  header .tagline { margin-top: 24px; max-width: 34rem; }
-  header .about { color: var(--muted); font-size: 1.15rem; }
+  .tagline { font-size: clamp(1.4rem, 6.2vw, 2.5rem); font-weight: 600; line-height: 1.15; letter-spacing: -.01em; text-wrap: balance; }
+  .tagline span { display: inline-block; }
+  header .tagline { margin-top: 32px; max-width: 40rem; }
+  header .about { max-width: 32rem; color: var(--muted); font-size: 1.15rem; text-wrap: balance; }
+  .js[data-page="home"] header .gloss { display: none; }
+  .js[data-page="home"] header .sense { font-size: 1rem; }
   .js[data-page="home"] header { text-align: center; }
   .js[data-page="home"] header h1, .js[data-page="home"] header p { margin-inline: auto; }
   .js[data-page="home"] header .cta, .final .cta { justify-content: center; }
-  #home .title { margin: 48px 0 16px; font-size: 1.5rem; font-weight: 600; line-height: 1.2; }
+  #home .title { margin: 64px 0 16px; font-size: 1.5rem; font-weight: 600; line-height: 1.2; }
   #home .block:first-of-type .title { margin-top: 16px; }
   #home article { margin: 0; }
   .how, .features, .rules { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
@@ -181,7 +184,10 @@ const STYLE = String.raw`
   .tile { padding: 20px; }
   .tile h3, .final h3 { padding: 0; }
   .tile p { margin: .5rem 0 0; }
-  .tile ul { margin: .5rem 0 0; padding-left: 1.25rem; }
+  .tile ul { margin: .75rem 0 0; padding: 0; list-style: none; }
+  .tile li { display: flex; gap: 12px; }
+  .tile li .icon { margin-top: 3px; color: var(--accent); }
+  .rules .tile + .tile li .icon { color: var(--muted); }
   .more { margin: 12px 0 0; color: var(--muted); }
   .more a, .all-faq { color: var(--accent); text-underline-offset: 3px; }
   .all-faq { display: inline-flex; align-items: center; min-height: 44px; margin-top: 4px; }
@@ -189,19 +195,24 @@ const STYLE = String.raw`
   /* A picture of a post as it appears in the submissions channel. Its buttons are drawings, not controls. */
   .channel { display: flex; flex-direction: column; margin: 0; padding: 20px; }
   .channel .room { display: flex; align-items: center; gap: .5rem; font-weight: 600; }
-  .chat { display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 12px; margin: auto 0; padding-block: 20px; }
+  .chat { display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 12px; margin-top: 20px; }
   .avatar { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--fill); color: #fff;
     font-size: .75rem; font-weight: 600; user-select: none; }
   .chat .name { margin: 0 0 4px; font-weight: 600; }
   .chat .name span { margin-left: .25rem; padding: .1rem .35rem; border-radius: 4px; background: var(--fill); color: #fff; font-size: .75rem; }
   .embed { padding: 12px 16px; border-left: 4px solid var(--topic); border-radius: var(--r3); background: var(--inner); }
   .embed p { margin: .25rem 0 0; }
-  .embed p:first-child { margin: 0; font-size: .875rem; font-weight: 600; }
+  .embed .subject { margin: 0; font-size: .875rem; font-weight: 600; }
   .embed .heading { font-weight: 600; }
+  /* The number stands where a name would be, so it is the one thing marked. */
+  .embed mark { padding: 0 .25rem; margin-left: -.25rem; border-radius: 4px; }
+  .embed .quote { padding-left: 8px; border-left: 3px solid var(--track); color: var(--muted); font-size: .875rem; }
   .embed small { display: block; margin-top: 12px; color: var(--muted); font-size: .75rem; }
   .pretend { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; user-select: none; }
   .pretend span { padding: .35rem .75rem; border-radius: var(--r3); box-shadow: inset 0 0 0 1px var(--track); font-size: .875rem; }
-  .channel figcaption { color: var(--muted); font-size: .875rem; }
+  .pretend.sticky { margin: auto 0 0; padding-top: 20px; padding-left: 52px; }
+  .pretend.sticky span:first-child { background: var(--ink); box-shadow: none; color: var(--card); }
+  .channel figcaption { margin-top: 20px; color: var(--muted); font-size: .875rem; }
 
   .questions { padding: 8px 20px; }
   .questions summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 56px; font-weight: 600;
@@ -209,16 +220,23 @@ const STYLE = String.raw`
   .questions summary::-webkit-details-marker { display: none; }
   .questions details[open] summary .icon { rotate: 180deg; }
   .questions p { margin: 0 0 12px; max-width: 45rem; }
+  .questions summary:active, .all-faq:active { color: var(--accent); }
+  @media (hover: hover) and (pointer: fine) { .questions summary:hover { color: var(--accent); } }
+  .ready:not(.keys) .questions details[open] p { animation: appear var(--t-move) var(--ease-out); }
+  .ready:not(.keys) .questions summary .icon { transition: rotate var(--t-move) var(--ease-in-out); }
+  @keyframes appear { from { opacity: 0; translate: 0 -4px; } }
   .questions a { color: var(--accent); text-underline-offset: 3px; }
 
   .final { margin-top: 48px; padding: 32px 20px; text-align: center; }
-  .final .tagline { max-width: 34rem; margin: 0 auto; }
+  .final .tagline { max-width: 40rem; margin: 0 auto; }
   .final .note { margin: 12px 0 0; color: var(--muted); font-size: .875rem; }
   .final .note a { color: var(--accent); text-underline-offset: 3px; }
   /* A taller target for links inside text, without moving the lines. */
   .note a, .more a, .questions a { padding-block: .65rem; }
   @media (min-width: 56rem) {
     .how, .features, .rules { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    /* The three ways share the height of the picture beside them. */
+    .ways { grid-auto-rows: 1fr; align-content: stretch; }
     .final { padding: 48px; }
   }
 
@@ -257,7 +275,16 @@ const STYLE = String.raw`
   .js .no-js-hide { display: block; }
   .live { display: none; gap: 16px; }
   .js .live { display: grid; margin: 0; }
-  @media (min-width: 56rem) { .js .live { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; } }
+  @media (min-width: 56rem) {
+    .js .live { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    /* Until the first answer arrives, both cards hold the height they will usually have. */
+    .live[data-loading] .card { min-height: 22rem; }
+    .status { display: flex; flex-direction: column; }
+    .status .history { display: flex; flex: 1; flex-direction: column; }
+    .status .days { flex: 1; height: auto; min-height: 40px; }
+    /* Opening the older updates lengthens that card alone. */
+    .live:has(.updates details[open]) { align-items: start; }
+  }
   .live .card { padding: 20px; min-width: 0; }
   .live h3 { padding: 0; }
   .live p { margin: .5rem 0 0; }
@@ -362,7 +389,7 @@ const STYLE = String.raw`
     background-color: color-mix(in srgb, var(--accent) 22%, var(--card)); }
   h1 a:active { opacity: .7; }
   .action:first-child:active { filter: brightness(.88); }
-  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; } }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; } }
 
   @media (max-width: 56rem) {
     .tools { grid-template: "tabs tabs theme" "search examples examples" / minmax(0, 1fr) auto 44px; }
@@ -674,7 +701,8 @@ const SCRIPT = String.raw`
     fetch(live.dataset.url, { cache: 'no-store' })
       .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
       .then(function (s) { showBot(s.bot); showUpdates(s.updates); })
-      .catch(function () { showBot(null); showUpdates(null); });
+      .catch(function () { showBot(null); showUpdates(null); })
+      .then(function () { live.removeAttribute('data-loading'); });
   }
   setInterval(refresh, 60000);
   document.addEventListener('visibilitychange', refresh);
@@ -886,6 +914,7 @@ const LUCIDE = {
   hash: '<path d="M4 9h16M4 15h16M10 3 8 21M16 3l-2 18"/>',
   book: '<path d="M12 7v14"/><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/>',
   copy: '<rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>',
+  cross: '<path d="M18 6 6 18M6 6l12 12"/>',
   check: '<path d="M20 6 9 17l-5-5"/>',
   refresh: '<path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/>',
 };
@@ -936,7 +965,7 @@ const whoSeesWhat = ({ heading, post, viewers }) => `<div class="who card">
 <ul class="answers" aria-live="polite">${viewers.map((v) => `<li><b>${escapeHtml(v.name)}: </b>${escapeHtml(v.answer)}</li>`).join('')}</ul>
 </div>`;
 
-const liveStatus = ({ url, history }) => `<div class="live" id="live" data-url="${escapeHtml(url)}">
+const liveStatus = ({ url, history }) => `<div class="live" id="live" data-url="${escapeHtml(url)}" data-loading>
 <section class="card status">
 <h3>Bot status</h3>
 <p class="state" role="status"><span data-live="state">Checking…</span></p>
@@ -959,21 +988,28 @@ const liveStatus = ({ url, history }) => `<div class="live" id="live" data-url="
 const buttons = (actions) =>
   `<div class="cta">${actions.map(([label, url]) => link((url.startsWith('/') ? lucide('book') : '') + escapeHtml(label) + (url.startsWith('/') ? '' : EXTERNAL), url, 'action')).join('')}</div>`;
 
-const postPicture = ({ channel, topic, color, title, text, footer, caption }) => `<figure class="card channel">
-<div class="room">${lucide('hash')}${escapeHtml(channel)}</div>
-<div class="chat">
+// Each part of the tagline gets its own line where there is room, breaking after the comma.
+const tagline = (words) => `<p class="tagline">${words.split(/(?<=,) /).map((part) => `<span>${escapeHtml(part)}</span>`).join(' ')}</p>`;
+
+const channelPost = ({ topic, color, title, quote, text, footer }) => `<div class="chat">
 <span class="avatar" aria-hidden="true">fw</span>
 <div>
 <p class="name">STFW<span>APP</span></p>
-<div class="embed" style="--topic: #${color}">
-<p>${escapeHtml(topic)}</p>
-<p class="heading">${escapeHtml(title)}</p>
+<div class="embed" style="--topic: ${color}">
+${topic ? `<p class="subject">${escapeHtml(topic)}</p>` : ''}
+<p class="heading"><mark>${escapeHtml(title)}</mark></p>
+${quote ? `<p class="quote">${escapeHtml(quote)}</p>` : ''}
 <p>${escapeHtml(text)}</p>
-<small>${escapeHtml(footer)}</small>
+${footer ? `<small>${escapeHtml(footer)}</small>` : ''}
 </div>
-<div class="pretend" aria-hidden="true"><span>Reply</span><span>Report</span><span>👍 4</span><span>👎</span></div>
+<div class="pretend" aria-hidden="true"><span>Reply</span><span>Report</span><span>👍 ${quote ? 1 : 4}</span><span>👎</span></div>
 </div>
-</div>
+</div>`;
+
+const postPicture = ({ channel, posts, sticky, caption }) => `<figure class="card channel">
+<div class="room">${lucide('hash')}${escapeHtml(channel)}</div>
+${posts.map(channelPost).join('\n')}
+<div class="pretend sticky" aria-hidden="true">${sticky.map((label) => `<span>${escapeHtml(label)}</span>`).join('')}</div>
 <figcaption>${escapeHtml(caption)}</figcaption>
 </figure>`;
 
@@ -983,7 +1019,7 @@ ${body}
 </section>`;
 
 // The home page, in reading order: ways to post, extras, rules, common questions, live status and a last invitation.
-const landing = (docId, sections, { post, features, rules, questions, tagline, actions, note, live }) =>
+const landing = (docId, sections, { post, features, rules, questions, tagline: words, actions, note, live }) =>
   [
     block('How it works', `<div class="how">
 <div class="ways">${sections.map((s, i) => article(docId, s, i + 1)).join('\n')}</div>
@@ -993,7 +1029,7 @@ ${postPicture(post)}
       .map(([title, text]) => `<div class="card tile"><h3>${escapeHtml(title)}</h3><p>${marked(text)}</p></div>`)
       .join('')}</div>`),
     block('Rules at a glance', `<div class="rules">${rules.lists
-      .map(([title, items]) => `<div class="card tile"><h3>${escapeHtml(title)}</h3><ul>${items.map((i) => `<li>${marked(i)}</li>`).join('')}</ul></div>`)
+      .map(([title, items], i) => `<div class="card tile"><h3>${escapeHtml(title)}</h3><ul>${items.map((item) => `<li>${lucide(i ? 'cross' : 'check', 'mark')}<span>${marked(item)}</span></li>`).join('')}</ul></div>`)
       .join('')}</div>
 <p class="more">${rich(rules.more, rules.links)}</p>`),
     block('Common questions', `<div class="card questions">${questions.items
@@ -1002,7 +1038,7 @@ ${postPicture(post)}
 ${link(escapeHtml(questions.all[0]), questions.all[1], 'all-faq')}`),
     live ? block('Status and updates', liveStatus(live), ' no-js-hide') : '',
     `<section class="card final">
-<p class="tagline">${escapeHtml(tagline)}</p>
+${tagline(words)}
 ${buttons(actions)}
 <p class="note">${rich(note.text, note.links)}</p>
 </section>`,
@@ -1056,8 +1092,8 @@ export function renderLegalPage({ updated, docs, home, footer = [], related = []
     <img class="logo-dark" src="${LOGO_DARK}" alt="" width="784" height="${LOGO_HEIGHT}">
   </a></h1>
   <p class="say"><i>noun</i> /ˌɛs-ti-ɛf-ˈdʌbəl-ju/</p>
-  <p class="sense"><b>S</b>erver <b>T</b>houghts <b>F</b>reedom <b>W</b>all; an anonymous outlet for unfiltered thoughts and confessions.</p>
-  <p class="tagline">${escapeHtml(home.tagline)}</p>
+  <p class="sense"><b>S</b>erver <b>T</b>houghts <b>F</b>reedom <b>W</b>all<span class="gloss">; an anonymous outlet for unfiltered thoughts and confessions.</span></p>
+  ${tagline(home.tagline)}
   <p class="about">${escapeHtml(home.about)}</p>
   ${buttons(home.actions)}
   <p class="updated">Last updated ${updated}</p>

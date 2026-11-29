@@ -425,12 +425,19 @@ const PAGE_HTML = renderLegalPage({
       links: [['Terms of Use', '/terms'], ['Privacy Policy', '/privacy']],
     },
     post: {
-      ...WHO.post,
       channel: 'submissions',
-      topic: SHOUTOUT.label,
-      color: SHOUTOUT.color.toString(16).padStart(6, '0'),
-      footer: `Type "/fw" or DM me "${prefix()} <message>" to send a submission`,
-      caption: 'A sample post. A number appears where the sender’s name would be.',
+      posts: [
+        { ...WHO.post, topic: SHOUTOUT.label, color: `#${SHOUTOUT.color.toString(16).padStart(6, '0')}` },
+        {
+          title: 'Anonymous #013',
+          quote: 'Replying to Anonymous #012',
+          text: 'Seconded. One of those notes was the first thing I read on Monday.',
+          color: 'var(--muted)',
+          footer: `Type "/fw" or DM me "${prefix()} <message>" to send a submission`,
+        },
+      ],
+      sticky: ['Write a Submission', 'View Guide'],
+      caption: 'Sample posts. A number appears where the sender’s name would be.',
     },
     features: FEATURES,
     rules: {
