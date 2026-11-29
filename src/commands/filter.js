@@ -10,6 +10,7 @@ import * as db from '../db.js';
 import { resolveGuild } from '../lib/context.js';
 import { MAX_PATTERN_LEN, checkFilters, regexProblem } from '../lib/filter.js';
 import { COLOR } from '../lib/format.js';
+import { FILTER_PAGE, panelPayload } from '../lib/setup-panel.js';
 
 const serverOpt = (s) =>
   s.addStringOption((o) => o.setName('server').setDescription('Which server (only needed in DMs)').setAutocomplete(true));
@@ -104,7 +105,11 @@ export default {
       if (action) patch.filter_action = action;
       if (invites !== null) patch.block_invites = invites ? 1 : 0;
       if (links !== null) patch.block_links = links ? 1 : 0;
-      if (!Object.keys(patch).length) return interaction.editReply('Nothing to change. Pass at least one option.');
+      if (!Object.keys(patch).length) {
+        // No options: open the dropdowns instead (they need to be in the server).
+        if (interaction.inGuild()) return interaction.editReply(await panelPayload(guild, FILTER_PAGE));
+        return interaction.editReply('Nothing to change. Pass at least one option.');
+      }
       return interaction.editReply(`Saved.\n${settingsText(await db.updateGuild(guild.id, patch))}`);
     }
 

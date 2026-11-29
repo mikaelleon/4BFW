@@ -8,8 +8,8 @@ const running = new Set();
 
 export const GUIDE_PREFIX = 'guide';
 
-/** A "###" heading with its points quoted underneath. Shared by every list in the guide. */
-const block = (title, points) => [`### ${title}`,...points.map((p) => `> - ${p}`)].join('\n');
+/** A numbered item with its points as a nested list (two spaces indent). Shared by every list in the guide. */
+const block = (number, title, points) => [`${number}. ${title}`, ...points.map((p) => `  - ${p}`)].join('\n');
 
 function overviewPage() {
   const url = legalUrl();
@@ -28,7 +28,7 @@ function overviewPage() {
     '> ***S**erver **T**houghts **F**reedom **W**all*; an anonymous outlet for unfiltered thoughts and confessions.',
     "*When you're told to STFU, let the wall do the talking instead.*",
     '',
-    'Many people have something to say but hesitate to say it openly, and this wall lets them say it without their name attached. Whether it is a confession or a shoutout, you are welcome to share it here. Honest feedback about community life, including constructive criticism of people in positions of responsibility, is also allowed as long as it follows the Rules.',
+    'Many people have something to say but hesitate to say it openly, and this wall lets them say it without their name attached. Whether it is a confession or a shoutout, you are welcome to share it here.',
     ...(links.length ? ['### Links', ...links.map((link) => `- ${link}`)] : []),
   ].join('\n');
 }
@@ -122,7 +122,7 @@ const RULES = [
 const listPage = (items, from, size) => (context) =>
   (typeof items === 'function' ? items(context) : items)
     .slice(from, from + size)
-    .map(([title, points], i) => block(`${from + i + 1}. ${title}.`, points))
+    .map(([title, points], i) => block(from + i + 1, title, points))
     .join('\n');
 
 // Overview, How to Use (two pages of three), Rules (two pages of five).

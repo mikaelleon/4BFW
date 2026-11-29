@@ -66,6 +66,7 @@ import {
 import { BAN_APPEAL_PREFIX, appealUsage, bannedGuildsOf, handleBanAppealButton, submitBanAppeal } from './lib/ban-appeals.js';
 import { APPEAL_FORM_PREFIX, RULES_PREFIX } from './lib/notices.js';
 import { CLEARWARN_PREFIX, handleClearWarnComponent } from './lib/clear-warnings.js';
+import { PANEL_PREFIX, handlePanelComponent } from './lib/setup-panel.js';
 
 // Keep-alive endpoint for hosts that need an open port (Render + UptimeRobot). Also serves the Terms and Privacy page.
 http.createServer(handleHttp).listen(process.env.PORT || 3000);
@@ -310,6 +311,9 @@ async function routeInteraction(interaction) {
     await commands.get(interaction.commandName)?.execute(interaction);
     return;
   }
+
+  // /setup panel dropdowns and buttons.
+  if (interaction.isMessageComponent() && interaction.customId.startsWith(`${PANEL_PREFIX}:`)) return handlePanelComponent(interaction);
 
   // Moderation buttons under mod-log entries, and the reason pop-up they open.
   if (interaction.isButton() && interaction.customId.startsWith(`${CONTROL_PREFIX}:`)) {

@@ -12,7 +12,7 @@ Anonymous submissions (freedom wall) bot for Discord. Node 22.13+ and a Postgres
 5. `npm install`, `npm run db:migrate` (creates the tables), `npm run deploy` (registers slash commands), then `npm start`.
    - Leave `DEV_GUILD_ID` empty for global commands (required for DM use, up to ~1h to propagate).
    - Set it to your server ID to test instantly (guild commands do not work in DMs).
-6. In your server: `/setup channel #confessions`. Deny **Send Messages** for @everyone in that channel so only the bot posts.
+6. In your server: `/setup panel` (or `/setup channel #confessions`). Deny **Send Messages** for @everyone in that channel so only the bot posts.
 
 | `.env` | Required | What it does |
 |---|---|---|
@@ -91,6 +91,8 @@ Moderators find the Submission ID in the mod-log title, via right-click on the m
 ## Admin commands
 
 Need **Manage Server** unless noted. They work in a server or in the bot's DMs. In DMs, pass `server` (autocompletes) when you manage more than one server, and use `channel_id` / `role_id` instead of the pickers.
+
+`/setup panel` (run it in the server) shows most settings as dropdowns and buttons, in pages: channels, roles, posting, moderation, auto-filter. A choice saves as soon as you pick it. `/filter settings` with no options opens the auto-filter page. Topic channels, quiet hours, filter rules, retention, image cleanup, and numbering reset stay on the commands below. Run `npm run deploy` once to register it.
 
 `/setup`:
 

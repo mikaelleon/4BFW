@@ -9,12 +9,12 @@ import {
 import * as db from '../db.js';
 import { resolveGuild } from '../lib/context.js';
 import { anonRef } from '../lib/format.js';
-import { postComponents, refreshSticky, removeSticky, resetCounterSafely } from '../lib/confession.js';
+import { postComponents, refreshSticky, resetCounterSafely } from '../lib/confession.js';
 import { runDoctor } from '../lib/doctor.js';
 import { clockText, hasQuietHours, parseClock } from '../lib/hours.js';
 import { releaseScheduled } from '../lib/confession.js';
-import { THREAD_PERMS } from '../lib/threads.js';
-import { ensureOwnerPin } from '../lib/owner-pin.js';
+import { enableThreads, setSubmissionsChannel } from '../lib/setup-actions.js';
+import { panelPayload } from '../lib/setup-panel.js';
 import { highlightTimers } from '../lib/highlights.js';
 import { tagChoices, tagText } from '../lib/tags.js';
 import { settingsEmbed } from '../lib/settings-view.js';
@@ -45,6 +45,7 @@ export default {
     .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild)
     .setContexts(InteractionContextType.Guild, InteractionContextType.BotDM)
     .setIntegrationTypes(ApplicationIntegrationType.GuildInstall)
+    .addSubcommand((s) => s.setName('panel').setDescription('Change settings with dropdowns and buttons (use in the server)'))
     .addSubcommand((s) =>
       serverOpt(channelOpts(s.setName('channel').setDescription('Set the submissions channel and post the button'))),
     )
@@ -213,38 +214,23 @@ export default {
 
   async execute(interaction) {
     await interaction.deferReply({ flags: MessageFlags.Ephemeral });
+    // The panel's channel and role pickers only work inside a server.
+    if (interaction.options.getSubcommand() === 'panel' && !interaction.inGuild()) {
+      return interaction.editReply('Run `/setup panel` inside the server you want to configure.');
+    }
     const { guild, error } = await resolveGuild(interaction, { admin: true, manageOnly: true });
     if (error) return interaction.editReply(error);
 
     const sub = interaction.options.getSubcommand();
     const cfg = await db.getGuild(guild.id);
 
+    if (sub === 'panel') return interaction.editReply(await panelPayload(guild));
+
     if (sub === 'channel') {
       const { id, channel } = await pickChannel(interaction, guild);
       if (!id) return interaction.editReply('Give a `channel` (or `channel_id`).');
-      if (!channel || !textTypes.includes(channel.type)) return interaction.editReply('That is not a text channel in this server.');
-
-      const me = guild.members.me ?? (await guild.members.fetchMe());
-      const needed = [PermissionFlagsBits.ViewChannel, PermissionFlagsBits.SendMessages, PermissionFlagsBits.EmbedLinks];
-      if (!channel.permissionsFor(me)?.has(needed)) {
-        return interaction.editReply('I need **View Channel**, **Send Messages** and **Embed Links** in that channel.');
-      }
-
-      if (cfg?.channel_id && cfg.channel_id !== channel.id) await removeSticky(guild);
-      await db.updateGuild(guild.id, { channel_id: channel.id });
-      await refreshSticky(guild);
-      // First setup: make the owner's PIN and DM it to them (sender IDs are only viewable with it, see /sender).
-      const pin = await ensureOwnerPin(guild);
-      const pinNote =
-        pin === 'sent'
-          ? '\nThe server owner was sent their private PIN by DM. Sender IDs stay hidden; only the owner can look one up with `/sender`.'
-          : pin === 'dm_failed'
-            ? '\nI could not DM the server owner a PIN (closed DMs?). They can set one with `/ownerpin` after opening their DMs.'
-            : '';
-      return interaction.editReply(
-        `Submissions channel set to <#${channel.id}> and the button is posted.\n` +
-          `Tip: deny **Send Messages** for @everyone in that channel so only the bot posts there.${pinNote}`,
-      );
+      const result = await setSubmissionsChannel(guild, channel);
+      return interaction.editReply(result.error ?? result.message);
     }
 
     if (sub === 'modlog') {
@@ -467,20 +453,8 @@ export default {
         return interaction.editReply('Reply threads are off: new replies go in the channel. Existing threads stay, and replies inside them still work.');
       }
       if (!cfg?.channel_id) return interaction.editReply('Run `/setup channel` first.');
-      const me = guild.members.me ?? (await guild.members.fetchMe());
-      const ids = [cfg.channel_id, ...(await db.listTagChannels(guild.id)).map((r) => r.channel_id)];
-      const lacking = [];
-      for (const id of new Set(ids)) {
-        const channel = await guild.channels.fetch(id).catch(() => null);
-        if (!channel?.permissionsFor(me)?.has(THREAD_PERMS)) lacking.push(`<#${id}>`);
-      }
-      if (lacking.length) {
-        return interaction.editReply(`I need **Create Public Threads** and **Send Messages in Threads** in ${lacking.join(', ')}. Nothing was changed.`);
-      }
-      await db.updateGuild(guild.id, { auto_thread: 1 });
-      return interaction.editReply(
-        'Reply threads are **on**. Each new post gets a thread, and **Reply** posts into it under an alias that stays the same in that thread. Older posts get a thread at their first reply.',
-      );
+      const result = await enableThreads(guild);
+      return interaction.editReply(result.error ?? result.message);
     }
 
     if (sub === 'quiethours') {
